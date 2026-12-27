@@ -104,3 +104,52 @@ func TestTextRules(t *testing.T) {
 		}
 	}
 }
+
+func TestBuildTyped(t *testing.T) {
+	word := func(word, meaning, definition string) Word {
+		return Word{Word: word, PartOfSpeech: "verb", Meaning: meaning, Definition: definition}
+	}
+	targets := []Word{
+		word("nod - nodded - nodded", "кивати; дрімати", "if you nod, nod your head or it nods, you move it; a node"),
+		word("am/\u200bare - was", "бути", "Are you? It was."),
+		word("rely", "покладатися", ""),
+		word("", "порожньо", "x"),
+	}
+	// The pool is the targets alone: a typed question needs no wrong options.
+	got := Build(targets, targets, 10, DirectionTyped, testRand(1))
+	want := []Question{
+		{Prompt: "кивати", Accepted: []string{"nod"}, Definition: "if you ___, ___ your head or it ___, you move it; a node"},
+		{Prompt: "бути", Accepted: []string{"am/are", "am", "are"}, Definition: "___ you? It ___."},
+		{Prompt: "покладатися", Accepted: []string{"rely"}},
+	}
+	if len(got) != len(want) {
+		t.Fatalf("%d questions, want %d", len(got), len(want))
+	}
+	for i, q := range got {
+		if q.Direction != DirectionTyped || q.Options == nil || len(q.Options) != 0 {
+			t.Errorf("question %d: direction %q, options %v, want typed without options", i, q.Direction, q.Options)
+		}
+		if q.Prompt != want[i].Prompt || q.Definition != want[i].Definition || !slices.Equal(q.Accepted, want[i].Accepted) {
+			t.Errorf("question %d = %+v, want %+v", i, q, want[i])
+		}
+	}
+	if got := Build(targets, targets, 2, DirectionTyped, testRand(1)); len(got) != 2 {
+		t.Errorf("count 2: %d questions", len(got))
+	}
+}
+
+func TestHideWord(t *testing.T) {
+	for _, tc := range []struct{ word, definition, want string }{
+		{"no", "no no no", "___ ___ ___"},
+		{"cat", "concatenate a CAT, cats' food", "concatenate a ___, ___' food"},
+		{"c++ (x)", "about c++ (x) code", "about ___ code"},
+		{"a", "as a rule", "as ___ rule"},
+		{"bite", "an act of biting; a bit", "an act of ___; a bit"},
+		{"cool", "cool or cooler", "___ or ___"},
+		{"", "text", "text"},
+	} {
+		if got := hideWord(tc.definition, tc.word); got != tc.want {
+			t.Errorf("hideWord(%q, %q) = %q, want %q", tc.definition, tc.word, got, tc.want)
+		}
+	}
+}

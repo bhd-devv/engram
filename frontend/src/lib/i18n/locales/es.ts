@@ -2071,6 +2071,11 @@ export const es: LocaleCatalog = {
   'deck.quiz.failed': 'No se pudo cargar el test.',
   'deck.quiz.unavailable': 'No se puede hacer un test de este mazo: necesita al menos 4 notas con los campos Word y Translation.',
   'deck.quiz.options': 'Opciones de respuesta',
+  'deck.quiz.direction.typed': 'Escribir la palabra',
+  'deck.quiz.typed.input': 'Escribe la palabra',
+  'deck.quiz.typed.check': 'Comprobar',
+  'deck.quiz.typed.show': 'Mostrar respuesta',
+  'deck.quiz.typed.override': 'Mi respuesta es correcta',
   'review.previous_card': 'Tarjeta anterior',
   'review.next_card': 'Tarjeta siguiente',
 };

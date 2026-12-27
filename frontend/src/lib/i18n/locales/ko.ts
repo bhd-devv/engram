@@ -2071,6 +2071,11 @@ export const ko: LocaleCatalog = {
   'deck.quiz.failed': '테스트를 불러오지 못했습니다.',
   'deck.quiz.unavailable': '이 덱은 테스트할 수 없습니다. Word와 Translation 필드가 있는 노트가 4개 이상 필요합니다.',
   'deck.quiz.options': '선택지',
+  'deck.quiz.direction.typed': '단어 입력',
+  'deck.quiz.typed.input': '단어를 입력하세요',
+  'deck.quiz.typed.check': '확인',
+  'deck.quiz.typed.show': '정답 보기',
+  'deck.quiz.typed.override': '내 답이 맞습니다',
   'review.previous_card': '이전 카드',
   'review.next_card': '다음 카드',
 };

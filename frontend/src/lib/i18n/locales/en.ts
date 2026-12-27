@@ -2070,6 +2070,11 @@ export const en: LocaleCatalog = {
   'deck.quiz.failed': 'Could not load the test.',
   'deck.quiz.unavailable': 'This deck cannot be tested: it needs at least 4 notes with the fields Word and Translation.',
   'deck.quiz.options': 'Answer options',
+  'deck.quiz.direction.typed': 'Type the word',
+  'deck.quiz.typed.input': 'Type the word',
+  'deck.quiz.typed.check': 'Check',
+  'deck.quiz.typed.show': 'Show answer',
+  'deck.quiz.typed.override': 'My answer is correct',
   'review.previous_card': 'Previous card',
   'review.next_card': 'Next card',
 };

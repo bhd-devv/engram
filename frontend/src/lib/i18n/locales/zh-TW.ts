@@ -2070,6 +2070,11 @@ export const zhTW: LocaleCatalog = {
   'deck.quiz.failed': '無法載入測驗。',
   'deck.quiz.unavailable': '此牌組無法測驗：至少需要 4 則具有 Word 和 Translation 欄位的筆記。',
   'deck.quiz.options': '選項',
+  'deck.quiz.direction.typed': '輸入單字',
+  'deck.quiz.typed.input': '輸入單字',
+  'deck.quiz.typed.check': '檢查',
+  'deck.quiz.typed.show': '顯示答案',
+  'deck.quiz.typed.override': '我的答案是對的',
   'review.previous_card': '上一張卡片',
   'review.next_card': '下一張卡片',
 };

@@ -17,10 +17,10 @@ import (
 	"git.nite07.com/nite/engram/internal/store"
 )
 
-// Deck quiz: a reader checks how well they know a vocabulary deck with four-option questions.
+// Deck quiz: a reader checks how well they know a vocabulary deck with four-option or typed questions.
 //
 // The endpoints only read. A quiz never submits a review, because a guessed option would push a
-// word the learner does not know far into the future. The correct option travels with the question:
+// word the learner does not know far into the future. The correct answer travels with the question:
 // a quiz is a self-check, its result is not stored and no other user sees it.
 
 const (
@@ -47,12 +47,13 @@ func (s *Server) registerQuizRoutes(router *gin.Engine) {
 	router.GET("/api/v1/decks/:id/quiz/questions", s.deckQuizQuestions)
 }
 
-// quizFields names the note type fields a quiz reads, by field id. PartOfSpeech is "" when the
-// note type has no such field, and Audio is empty when it has no audio field.
+// quizFields names the note type fields a quiz reads, by field id. partOfSpeech and definition are
+// "" when the note type has no such field, and audio is empty when it has no audio field.
 type quizFields struct {
 	word         string
 	translation  string
 	partOfSpeech string
+	definition   string
 	audio        []string
 }
 
@@ -68,6 +69,8 @@ func quizFieldsOf(cfg notetype.Config) (quizFields, bool) {
 			fields.translation = f.ID
 		case "part of speech":
 			fields.partOfSpeech = f.ID
+		case "definition":
+			fields.definition = f.ID
 		case "audio", "audio uk", "audio us":
 			fields.audio = append(fields.audio, f.ID)
 		}
@@ -212,6 +215,7 @@ func quizWord(note *store.Note, byType map[uint64]quizFields, mediaBase string) 
 		Word:         notetype.PlainText(values[fields.word]),
 		PartOfSpeech: notetype.PlainText(values[fields.partOfSpeech]),
 		Meaning:      notetype.PlainText(values[fields.translation]),
+		Definition:   notetype.PlainText(values[fields.definition]),
 	}
 	if mediaBase == "" {
 		return word, nil
@@ -249,7 +253,7 @@ func quizOptions(c *gin.Context) (count int, studiedOnly bool, direction quiz.Di
 		direction = quiz.Direction(raw)
 	}
 	switch direction {
-	case quiz.DirectionWord, quiz.DirectionMeaning, quiz.DirectionMixed:
+	case quiz.DirectionWord, quiz.DirectionMeaning, quiz.DirectionTyped, quiz.DirectionMixed:
 		return count, studiedOnly, direction, true
 	}
 	writeRenderError(c, http.StatusBadRequest, api.CodeInvalidRequest)

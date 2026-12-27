@@ -30,6 +30,8 @@ describe('deck quiz page', () => {
       part_of_speech: 'noun',
       options: [`${word}-a`, `${word}-right`, `${word}-c`, `${word}-d`],
       answer: 1,
+      accepted: [],
+      definition: '',
       forms: word,
       meaning: `${word}-right; more`,
       audio: '/fm/x/a.mp3',
@@ -113,6 +115,78 @@ describe('deck quiz page', () => {
     expect(el('quiz-play')).not.toBeNull();
     await press('Enter');
     expect(el('quiz-play')).not.toBeNull();
+  });
+
+  function typedQuestion(word: string, accepted = [word]): DeckQuizQuestion {
+    return { ...question(word), direction: 'typed', prompt: `${word}-meaning`, options: [], answer: 0, accepted, definition: `about ___ ${word.length}` };
+  }
+
+  async function type(value: string): Promise<void> {
+    const input = el('quiz-input') as HTMLInputElement;
+    input.value = value;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await flush();
+    input.form!.dispatchEvent(new SubmitEvent('submit', { bubbles: true, cancelable: true }));
+    await flush();
+  }
+
+  it('shows the translation with the definition and checks the typed word', async () => {
+    const draw = await mountQuiz({ available: true, total: 9, studied: 0 }, [
+      typedQuestion('well-known'),
+      typedQuestion("o'clock"),
+      typedQuestion('am/are', ['am/are', 'am', 'are']),
+      typedQuestion('to'),
+      typedQuestion('cat'),
+    ]);
+    await click('quiz-direction-typed');
+    await click('quiz-start');
+    expect(draw).toHaveBeenCalledWith('d1', { count: 10, scope: 'all', direction: 'typed' });
+    expect(text('quiz-prompt')).toBe('well-known-meaning');
+    expect(text('quiz-definition')).toBe('about ___ 10');
+    expect(el('quiz-play'), 'the sound would give the word away').toBeNull();
+    expect(document.activeElement).toBe(el('quiz-input'));
+
+    await type('   ');
+    expect(el('quiz-next'), 'an empty answer is not an answer').toBeNull();
+    await press('1');
+    expect(el('quiz-next'), 'a digit is text here, not an option').toBeNull();
+
+    for (const [i, answer] of [' Well known ', 'O’clock', 'ARE', 'to', 'the cat'].entries()) {
+      await type(answer);
+      expect(text('quiz-score'), answer).toBe(`Correct: ${i + 1}`);
+      expect(el('quiz-overrule')).toBeNull();
+      await click('quiz-next');
+    }
+    expect(text('quiz-result-score')).toBe('5 of 5 (100%)');
+  });
+
+  it('lets the learner mark a rejected typed answer as correct', async () => {
+    await mountQuiz({ available: true, total: 9, studied: 0 }, [typedQuestion('flat'), typedQuestion('dog'), typedQuestion('cup')]);
+    await click('quiz-start');
+    await type('apartment');
+    expect(text('quiz-feedback')).toContain('Correct answer: flat');
+    expect(text('quiz-score')).toBe('Correct: 0');
+    await click('quiz-overrule');
+    expect(text('quiz-score')).toBe('Correct: 1');
+    expect(el('quiz-overrule')).toBeNull();
+    expect(document.activeElement).toBe(el('quiz-next'));
+    await click('quiz-next');
+
+    expect((el('quiz-input') as HTMLInputElement).value, 'the field starts empty').toBe('');
+    await type('dgo');
+    await click('quiz-next');
+    await click('quiz-give-up');
+    expect(text('quiz-feedback')).toContain('Correct answer: cup');
+    expect(el('quiz-overrule'), 'nothing was typed, so there is nothing to overrule').toBeNull();
+    await click('quiz-next');
+
+    expect(text('quiz-result-score')).toBe('1 of 3 (33%)');
+    expect(text('quiz-mistakes')).not.toContain('flat');
+    expect(text('quiz-mistakes')).toContain('Your answer: dgo');
+    await click('quiz-retry');
+    expect(text('quiz-progress')).toBe('Question 1 of 2');
+    await type('dog');
+    expect(text('quiz-score')).toBe('Correct: 1');
   });
 
   it('explains an unsuitable deck and a failed request', async () => {

@@ -2071,6 +2071,11 @@ export const ptBR: LocaleCatalog = {
   'deck.quiz.failed': 'Não foi possível carregar o teste.',
   'deck.quiz.unavailable': 'Este baralho não pode ser testado: ele precisa de pelo menos 4 notas com os campos Word e Translation.',
   'deck.quiz.options': 'Opções de resposta',
+  'deck.quiz.direction.typed': 'Digitar a palavra',
+  'deck.quiz.typed.input': 'Digite a palavra',
+  'deck.quiz.typed.check': 'Verificar',
+  'deck.quiz.typed.show': 'Mostrar resposta',
+  'deck.quiz.typed.override': 'Minha resposta está certa',
   'review.previous_card': 'Cartão anterior',
   'review.next_card': 'Próximo cartão',
 };

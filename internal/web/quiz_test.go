@@ -29,6 +29,7 @@ func seedVocabulary(t *testing.T, db *gorm.DB, deckID uint64, n int) []*store.No
 	cfg.Fields = []notetype.Field{
 		{ID: "f1", Name: "Word"}, {ID: "f2", Name: "Translation"},
 		{ID: "f3", Name: "Part of speech"}, {ID: "f4", Name: "Audio UK"},
+		{ID: "f5", Name: "Definition"},
 	}
 	cfg.SortFieldID = "f1"
 	cfg.Templates = []notetype.Template{{ID: "t1", Name: "Card 1", QFormat: "{{Word}}", AFormat: "{{Translation}}"}}
@@ -41,6 +42,7 @@ func seedVocabulary(t *testing.T, db *gorm.DB, deckID uint64, n int) []*store.No
 		notes[i] = &store.Note{DeckID: deckID, NoteTypeID: &nt.ID}
 		if _, err := store.NewNoteStore(db).Create(ctx, notes[i], map[string]any{
 			"f1": fmt.Sprintf("<b>word%d</b>", i), "f2": fmt.Sprintf("meaning%d; other%d", i, i), "f3": "noun",
+			"f5": fmt.Sprintf("<div>a word%d is a <i>thing</i></div>", i),
 		}); err != nil {
 			t.Fatalf("create vocabulary note: %v", err)
 		}
@@ -147,6 +149,15 @@ func TestDeckQuizStudiedScope(t *testing.T) {
 	slices.Sort(prompts)
 	if !slices.Equal(prompts, []string{"word0", "word1"}) {
 		t.Errorf("studied prompts = %q, want word0 and word1", prompts)
+	}
+	typed := quizJSON[quizQuestionsResponse](t, previewGet(t, srv, base+"/questions?scope=studied&direction=typed", cookies, false)).Questions
+	if len(typed) != 2 {
+		t.Fatalf("typed questions = %+v, want the 2 studied words", typed)
+	}
+	for _, q := range typed {
+		if q.Direction != quiz.DirectionTyped || !slices.Equal(q.Accepted, []string{"word" + q.Prompt[len("meaning"):]}) || q.Definition != "a ___ is a thing" {
+			t.Errorf("typed question = %+v, want its own word accepted and hidden in the definition", q)
+		}
 	}
 	if all := quizJSON[quizQuestionsResponse](t, previewGet(t, srv, base+"/questions?count=5", cookies, false)).Questions; len(all) != 5 {
 		t.Errorf("count=5 returned %d questions", len(all))

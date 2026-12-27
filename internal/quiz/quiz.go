@@ -1,12 +1,14 @@
-// Package quiz builds multiple-choice vocabulary questions from a deck's words.
+// Package quiz builds multiple-choice and typed vocabulary questions from a deck's words.
 //
 // The package is pure: it receives words that are already loaded and a random source, and it
 // returns questions. It reads no database and writes no progress, because a quiz checks what the
-// learner knows and must not move the review schedule: one answer in four is right by guessing.
+// learner knows and must not move the review schedule: one option in four is right by guessing, and
+// the learner may overrule the verdict on a typed answer.
 package quiz
 
 import (
 	"math/rand/v2"
+	"regexp"
 	"strings"
 )
 
@@ -21,7 +23,9 @@ const (
 	DirectionWord Direction = "word"
 	// DirectionMeaning shows the translation and offers words.
 	DirectionMeaning Direction = "meaning"
-	// DirectionMixed picks one of the two at random for every question.
+	// DirectionTyped shows the translation and the definition, and the learner types the word.
+	DirectionTyped Direction = "typed"
+	// DirectionMixed picks DirectionWord or DirectionMeaning at random for every question.
 	DirectionMixed Direction = "mixed"
 )
 
@@ -32,17 +36,23 @@ type Word struct {
 	PartOfSpeech string
 	// Meaning may hold several senses separated by ";" and several synonyms separated by ",".
 	Meaning string
+	// Definition explains the word in its own language, or is "" when the entry has none.
+	Definition string
 	// Audio is the URL of the pronunciation, or "" when the word has none.
 	Audio string
 }
 
-// Question is one multiple-choice question. Answer is the index of the correct option.
+// Question is one question. Answer is the index of the correct option. A typed question has no
+// options: Accepted lists the spellings that count as right, the headword first, and Definition is
+// the explanation shown with the prompt. Both are empty for a multiple-choice question.
 type Question struct {
 	Direction    Direction `json:"direction"`
 	Prompt       string    `json:"prompt"`
 	PartOfSpeech string    `json:"part_of_speech"`
 	Options      []string  `json:"options"`
 	Answer       int       `json:"answer"`
+	Accepted     []string  `json:"accepted"`
+	Definition   string    `json:"definition"`
 	// Forms and Meaning are the full entry, shown after the learner answers.
 	Forms   string `json:"forms"`
 	Meaning string `json:"meaning"`
@@ -90,6 +100,10 @@ func Build(targets, pool []Word, count int, direction Direction, rng *rand.Rand)
 				asked = DirectionMeaning
 			}
 		}
+		if asked == DirectionTyped {
+			questions = append(questions, typed(target))
+			continue
+		}
 		if q, ok := build(target, candidates, asked, rng); ok {
 			questions = append(questions, q)
 		}
@@ -97,7 +111,76 @@ func Build(targets, pool []Word, count int, direction Direction, rng *rand.Rand)
 	return questions
 }
 
-// build makes one question, or reports false when the pool has too few distinct wrong options.
+// typed makes a question that is answered by typing the headword. It needs no other word.
+func typed(target entry) Question {
+	return Question{
+		Direction:    DirectionTyped,
+		Prompt:       target.sense,
+		PartOfSpeech: target.PartOfSpeech,
+		Options:      []string{},
+		Accepted:     accepted(target.head),
+		Definition:   hideWord(clean(target.Definition), target.Word.Word),
+		Forms:        target.Word.Word,
+		Meaning:      target.Meaning,
+		Audio:        target.Audio,
+	}
+}
+
+// accepted lists the spellings of a headword. "am/are" names two words, so each of them is right
+// as well as the whole text.
+func accepted(head string) []string {
+	list := []string{head}
+	if strings.Contains(head, "/") {
+		for _, part := range strings.Split(head, "/") {
+			if part = strings.TrimSpace(part); part != "" {
+				list = append(list, part)
+			}
+		}
+	}
+	return list
+}
+
+// hideWord replaces the word, its listed forms and their regular endings with a blank, because a
+// definition such as "if you nod, you move your head" would give the answer away.
+func hideWord(definition, word string) string {
+	patterns := []string{}
+	for _, form := range strings.Split(clean(word), " - ") {
+		for _, spelling := range accepted(strings.TrimSpace(form)) {
+			if spelling != "" {
+				patterns = append(patterns, wordPattern(spelling))
+			}
+		}
+	}
+	if definition == "" || len(patterns) == 0 {
+		return definition
+	}
+	// The neighbours are captured instead of using \b, which knows ASCII letters only.
+	pattern := regexp.MustCompile(`(?i)(^|[^\p{L}\p{N}])(?:` + strings.Join(patterns, "|") + `)($|[^\p{L}\p{N}])`)
+	// Two passes: a separator shared by two neighbouring matches is consumed by the first one.
+	for range 2 {
+		definition = pattern.ReplaceAllString(definition, "${1}___${2}")
+	}
+	return definition
+}
+
+// wordPattern matches a spelling with its regular English endings. Short words take fewer endings,
+// because "a" plus "s" or "he" plus "r" is another word. A final "e" may be replaced by the ending,
+// as in "bite" and "biting".
+func wordPattern(spelling string) string {
+	quoted := regexp.QuoteMeta(spelling)
+	switch n := len([]rune(spelling)); {
+	case n < 3:
+		return quoted
+	case n == 3:
+		return quoted + `(?:s|es|ed|ing)?`
+	}
+	if stem, ok := strings.CutSuffix(quoted, "e"); ok {
+		return stem + `(?:e|es|ed|er|ers|est|ely|ing|ings|y)`
+	}
+	return quoted + `(?:s|es|ed|er|ers|est|ing|ings|ly|y)?`
+}
+
+// build makes one multiple-choice question, or reports false when the pool has too few distinct wrong options.
 func build(target entry, candidates []entry, direction Direction, rng *rand.Rand) (Question, bool) {
 	prompt, correct := target.head, target.sense
 	if direction == DirectionMeaning {
@@ -148,6 +231,7 @@ func build(target entry, candidates []entry, direction Direction, rng *rand.Rand
 		PartOfSpeech: target.PartOfSpeech,
 		Options:      options,
 		Answer:       answer,
+		Accepted:     []string{},
 		Forms:        target.Word.Word,
 		Meaning:      target.Meaning,
 		Audio:        target.Audio,

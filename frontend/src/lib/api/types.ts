@@ -1102,15 +1102,19 @@ export interface DeckQuizInfo {
 }
 
 export type DeckQuizScope = 'studied' | 'all';
-export type DeckQuizDirection = 'word' | 'meaning' | 'mixed';
+export type DeckQuizDirection = 'word' | 'meaning' | 'typed' | 'mixed';
 
-/** One four-option question; answer is the index of the correct option. */
+/** One question; answer is the index of the correct option. A typed question has no options and lists its accepted spellings. */
 export interface DeckQuizQuestion {
-  direction: 'word' | 'meaning';
+  direction: 'word' | 'meaning' | 'typed';
   prompt: string;
   part_of_speech: string;
   options: string[];
   answer: number;
+  /** Spellings that count as right, the headword first; empty for a question with options. */
+  accepted: string[];
+  /** The explanation shown with a typed question's prompt, empty when the entry has none. */
+  definition: string;
   /** The full entry, shown after the learner answers. */
   forms: string;
   meaning: string;
