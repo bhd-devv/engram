@@ -900,6 +900,14 @@
     );
   }
 
+  /**
+   * A click on the question face flips a self-graded card, like the "show answer" button. A short-answer card is left
+   * alone, because a stray click next to its text box would reveal the reference answer too early.
+   */
+  function onFrontTap(): void {
+    if (!machineGraded && !essay) applyReveal();
+  }
+
   // Phone swipe: when the touch lands on an input control/button/link it is not treated as a swipe.
   let touchStartX = 0;
   let touchStartY = 0;
@@ -1159,6 +1167,7 @@
                   ordinal={cardOrdinal}
                   title={$t('note_preview.front')}
                   onkey={onFrameKey}
+                  ontap={onFrontTap}
                   onanswer={onFrameAnswer}
                   bind:shown={frontShown}
                 />

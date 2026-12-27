@@ -120,6 +120,15 @@ export async function postAnswerFromFrame(root: ParentNode, side: string, value:
   await drain();
 }
 
+/** Delivers one `tap` message from the frame of the given side, the way the runtime posts it for a click on the face. */
+export async function tapFrame(root: ParentNode, side: string): Promise<void> {
+  await shownFaces(root);
+  const frame = frames(root).find((candidate) => candidate.getAttribute('data-side') === side);
+  if (!frame) throw new Error(`no card frame on side ${side}`);
+  window.dispatchEvent(new MessageEvent('message', { data: { type: 'tap' }, source: frame.contentWindow }));
+  await drain();
+}
+
 /**
  * Reports that the frame of the given side finished its latest show, the way the runtime posts `shown` after the face's
  * scripts and typesetting ran. `extra` carries the report's other fields, such as `answerTop`. The frames must have

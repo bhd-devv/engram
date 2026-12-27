@@ -412,7 +412,8 @@ rules as a timer round), and lists the history with `GET /api/v1/admin/jobs`.
   - parent to frame: `show {html, css, bodyClass, side, mediaBase, autoplay, avTags, ordinal}`,
     `theme {dark}` and `replay`;
   - frame to parent: `ready`, `height {px}`, `key {key, code, ctrl, alt, shift, meta}`,
-    `answer {value}` and `link {href}`.
+    `answer {value}`, `link {href}` and `tap` (a click on the face outside its links, controls and
+    players; the review page flips a self-graded card on it).
 
   The frame sends no `key` for a key typed into an input, a textarea or a contenteditable element.
   Two exceptions forward Enter: Enter in the type-in input `#typeans` (after an `answer` carrying

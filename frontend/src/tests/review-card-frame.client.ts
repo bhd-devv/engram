@@ -4,7 +4,7 @@ import ReviewView from '../lib/views/ReviewView.svelte';
 import type { ApiClient, DueCard } from '../lib/api';
 import { setLocale } from '../lib/i18n';
 import { face, faces } from './card-face-fixture';
-import { shownFaces, postAnswerFromFrame, frameDocument, reportShown } from './card-frame-fixture';
+import { shownFaces, postAnswerFromFrame, tapFrame, frameDocument, reportShown } from './card-frame-fixture';
 import { REVIEW_BACK_CSS, REVIEW_FRONT_CSS } from '../lib/card-frame';
 
 /**
@@ -118,6 +118,38 @@ describe('ReviewView card faces in the frame', () => {
     const shown = await shownFaces(target);
     expect(shown[1]).toMatchObject({ html: '<p>Q</p><hr id=answer><p>A</p>', side: 'answer' });
     expect(target.querySelector('[data-testid="review-answer"]')?.classList.contains('border-t')).toBe(false);
+  });
+
+  it.each([
+    { name: 'flips a self-graded card', control: null, graded: false, flipped: true },
+    { name: 'leaves a short-answer card alone', control: 'short_answer', graded: false, flipped: false },
+    { name: 'leaves a machine-graded card alone', control: 'text', graded: true, flipped: false },
+  ])('a click on the question $name', async ({ control, graded, flipped }) => {
+    const card: DueCard = {
+      card_id: 'p1',
+      note_id: 'n1',
+      deck_id: 'd1',
+      state: 'new',
+      due_at: '',
+      retrievability: 0,
+      fields: { Front: 'Q', Back: 'A' },
+      tags: [],
+      template: 't0',
+      version: 0,
+      answer_control: control,
+      machine_graded: graded,
+      field_order: ['Front', 'Back'],
+    };
+    const renderReviewCard = vi.fn().mockResolvedValue({
+      card_id: 'p1',
+      ...faces('<p>Q</p>', '<p>A</p>', '/fm/token/'),
+      edit_href: '/decks/d1/notes/n1',
+    });
+    const revealGradedAnswer = vi.fn().mockResolvedValue({ answer_html: '<p>A</p>' });
+    const target = await mountView(card, { renderReviewCard, revealGradedAnswer });
+    await tapFrame(target, 'question');
+    expect(target.querySelector('[data-testid="review-answer"]') !== null).toBe(flipped);
+    expect(revealGradedAnswer).not.toHaveBeenCalled();
   });
 
   it('hands a graded result answer to the frame and keeps the parent free of the answer HTML', async () => {

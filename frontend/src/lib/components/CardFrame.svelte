@@ -51,6 +51,8 @@
     ordinal?: number;
     /** Receives every key press the frame reports; the view maps it onto its own shortcuts. */
     onkey?: (message: CardFrameKey) => void;
+    /** Called when the learner clicks the face outside its links, controls and players. */
+    ontap?: () => void;
     /** Receives the answer value a control posted (`answer {value}`). */
     onanswer?: (value: FrameAnswerValue) => void;
     /** Accessible name of the iframe. */
@@ -83,6 +85,7 @@
     avTags = [],
     ordinal = 0,
     onkey,
+    ontap,
     onanswer,
     title = '',
     focusAnswer = true,
@@ -207,6 +210,9 @@
         if (message) onkey?.(message);
         return;
       }
+      case 'tap':
+        ontap?.();
+        return;
       case 'answer': {
         // The answer control lives in the frame; the shape is the one internal/answer decodes.
         const value = parseAnswer(data.value);

@@ -229,6 +229,28 @@ describe('card frame outbound messages', () => {
     expect(posted()).toContainEqual({ type: 'link', href: 'https://example.com/page' });
   });
 
+  it('posts tap for a click on the face but not on its controls, a handled click or a selection', () => {
+    runtime = createRuntime({ parent: parent as unknown as Window });
+    const qa = document.getElementById('qa') as HTMLElement;
+    qa.innerHTML =
+      '<p id="word">word</p><details><summary>more</summary>x</details><button>b</button><a href="mailto:a@example.com">m</a><p id="own">own</p>';
+    const click = (selector: string) =>
+      qa.querySelector(selector)!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    const taps = () => posted().filter((message) => message.type === 'tap').length;
+
+    qa.querySelector('#own')!.addEventListener('click', (event) => event.preventDefault());
+    for (const selector of ['summary', 'button', 'a', '#own']) click(selector);
+    expect(taps()).toBe(0);
+
+    click('#word');
+    expect(taps()).toBe(1);
+
+    const selection = vi.spyOn(window, 'getSelection').mockReturnValue({ toString: () => 'word' } as Selection);
+    click('#word');
+    expect(taps()).toBe(1);
+    selection.mockRestore();
+  });
+
   it('leaves a non-http link alone', () => {
     runtime = createRuntime({ parent: parent as unknown as Window });
     const anchor = document.createElement('a');

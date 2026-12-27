@@ -444,11 +444,24 @@ export function createRuntime(options: FrameRuntimeOptions = {}): FrameRuntime {
     postKey(event);
   }
 
+  /**
+   * Whether a click landed on the face itself. A control, a player or a card script that handled the click owns it, and
+   * the click that ends a text selection belongs to the selection.
+   */
+  function isPlainTap(event: MouseEvent, target: Element): boolean {
+    if (event.defaultPrevented) return false;
+    if (target.closest('a, button, input, select, textarea, label, summary, audio, video, [role], [onclick], [contenteditable]')) return false;
+    return (win.getSelection?.()?.toString() ?? '') === '';
+  }
+
   function onClick(event: MouseEvent): void {
     const target = event.target;
     if (!(target instanceof Element)) return;
     const anchor = target.closest('a[href]');
-    if (!(anchor instanceof HTMLAnchorElement)) return;
+    if (!(anchor instanceof HTMLAnchorElement)) {
+      if (isPlainTap(event, target)) post({ type: 'tap' });
+      return;
+    }
     const href = anchor.href;
     if (!href.startsWith('http://') && !href.startsWith('https://')) return;
     event.preventDefault();
