@@ -24,7 +24,7 @@
   import ColumnResizeHandle from '../components/ui/ColumnResizeHandle.svelte';
   import PackageExportOptions from '../components/PackageExportOptions.svelte';
   import { DropdownMenu } from 'bits-ui';
-  import { ChevronLeft, ChevronRight, CirclePause, CirclePlay, Copy, Download, Eye, FileText, MoreHorizontal, Pause, Pencil, Play, Plus, RefreshCw, Search, SearchX, Tags, Trash2, X } from '@lucide/svelte';
+  import { ChevronLeft, ChevronRight, CirclePause, CirclePlay, Copy, Download, Eye, FileText, ListChecks, MoreHorizontal, Pause, Pencil, Play, Plus, RefreshCw, Search, SearchX, Tags, Trash2, X } from '@lucide/svelte';
   import EmptyState from '../components/ui/EmptyState.svelte';
 
   interface Props {
@@ -49,6 +49,8 @@
   let total = $state(initialTotal);
   // The caller's progress through this deck; null until loaded or when the request fails, in which case the header omits it.
   let progress = $state<DeckQueueCount | null>(null);
+  // Whether the deck holds vocabulary a quiz can ask about; the quiz button appears only then.
+  let quizAvailable = $state(false);
   // Note type id → its field ids in order, for the row summaries; empty until loaded.
   let fieldOrder = $state<Record<string, string[]>>({});
 
@@ -525,6 +527,15 @@
    * Loads the field order of each of the deck's note types for the row summaries. The order only refines the summary,
    * so a failure leaves the rows on the field map's order instead of failing the page.
    */
+  /** A failed request only leaves the quiz button out; the deck page does not depend on it. */
+  async function loadQuizInfo(): Promise<void> {
+    try {
+      quizAvailable = (await apiClient.deckQuizInfo(deckId)).available;
+    } catch {
+      quizAvailable = false;
+    }
+  }
+
   async function loadFieldOrder(): Promise<void> {
     if (!deckId) return;
     try {
@@ -538,6 +549,7 @@
   onMount(() => {
     if (initialLoading) loadData(initialPage);
     void loadProgress();
+    void loadQuizInfo();
     void loadFieldOrder();
     columnWidths = readColumnWidths();
   });
@@ -625,6 +637,17 @@
         <Eye class="size-4" aria-hidden="true" />
         <span>{$t('deck.preview.open')}</span>
       </Button>
+      {#if quizAvailable}
+        <Button
+          variant="outline"
+          size="lg"
+          href={`/decks/${encodeURIComponent(deckId)}/quiz`}
+          testId="deck-quiz-open"
+        >
+          <ListChecks class="size-4" aria-hidden="true" />
+          <span>{$t('deck.quiz.open')}</span>
+        </Button>
+      {/if}
       {#if canEditContent}
         <Button variant="outline" size="lg" href={createHref} testId="create-note-link">
           <Plus class="size-4" aria-hidden="true" />

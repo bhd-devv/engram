@@ -63,6 +63,7 @@ There is no top-level `test/` directory. Integration tests live beside the code 
 | `internal/web` | The gin router: security headers, session and locale middleware, the session-and-CSRF JSON endpoints the SPA uses, the admin API, media proxying, the SPA shell, and the not-found fallback. It mounts `internal/api` and `internal/mcp`. |
 | `internal/media` | Local media storage around `store.MediaStore.Put`: streaming and validating uploads, serving files, and reclaiming orphans. |
 | `internal/mediatype` | Leaf package with the media classification (image, audio, video, font, script, style, other) and the mime-to-extension table shared by `internal/media` and `internal/store`. |
+| `internal/quiz` | Leaf package that builds four-option vocabulary questions from words already loaded: picks wrong options of the same part of speech, excludes options that would also be right, and never touches progress. |
 | `internal/texmath` | The single rule for locating TeX math, shared by `internal/mailstyle` and the store's migration Markdown step. |
 | `internal/i18n` | Server-side translation catalogs (`internal/i18n/locales/*.yaml`), request language resolution, and the localiser placed in the request context. |
 | `internal/mail` | Mail templates (built-in HTML defaults and admin overrides share one renderer), the fixed inline-styled HTML shell, the outbox, SMTP transport, and the delivery worker with backoff retry. `Mailer` is the single send path: it checks SMTP and the recipient's preference, resolves the site name and template, adds the footer and the unsubscribe link, and enqueues. The web layer builds the process's one `Mailer` and the reminder and digest workers receive it from `cmd/engram`. Rendering is four steps: placeholders become salted tokens, tokens become HTML-escaped values, the plain-text part comes from `notetype.PlainText`, and the fixed shell is applied. Nothing is sanitised and no Markdown is parsed at send time: administrators write HTML/CSS, and the built-in bodies carry the inline styles. |
@@ -81,7 +82,7 @@ Imports between internal packages, as reported by `go list`:
 
 ```
 cmd/engram → web, api, mcp, auth, config, digest, i18n, jobs, mail, media, reminder, retention, store, worker
-web        → answer, api, mcp, auth, config, i18n, jobs, mail, media, mediatype, notetype, reminder, reviewday, schedule, store, worker
+web        → answer, api, mcp, auth, config, i18n, jobs, mail, media, mediatype, notetype, quiz, reminder, reviewday, schedule, store, worker
 mcp        → api, store
 api        → answer, auth, media, notetype, retention, reviewday, schedule, store, urlfetch
 digest     → i18n, mail, reminder, reviewday, schedule, store, worker
@@ -95,7 +96,7 @@ media      → mediatype, store
 store      → anki, answer, mailstyle, mediatype, notetype, reviewday, texmath
 answer     → notetype
 retention  → worker
-anki, config, i18n, mediatype, notetype, reviewday, texmath, urlfetch, worker, pgtest → (no internal imports)
+anki, config, i18n, mediatype, notetype, quiz, reviewday, texmath, urlfetch, worker, pgtest → (no internal imports)
 ```
 
 Regenerate it with
@@ -167,6 +168,12 @@ table lists the internal packages; the `frontend` package `internal/web` embeds 
   fallback lists the field values in `field_order` when a face fails to load. A note write and
   every note response use the note-type payload: `note_type` plus `fields` keyed by field name
   with HTML values, and no card-kind vocabulary.
+- **Deck quiz.** `/decks/:id/quiz` is a self-check over a vocabulary deck (`internal/web/quiz.go`).
+  `GET /api/v1/decks/:id/quiz` reports whether the deck has at least four notes of a type with
+  `Word` and `Translation` fields and how many the caller has studied;
+  `GET /api/v1/decks/:id/quiz/questions` draws new questions with their correct option. Both need
+  the reader role and write nothing: the page scores the answers itself, so a guess never moves the
+  review schedule.
 - **Note write and review.** `NoteStore.Save` resolves the note type (deck and note type id),
   rejects a field name the config does not declare and names it, converts the payload values to
   HTML keyed by field id, normalises `/media/<sha256>` and `[sound:<sha256>]` into deck media

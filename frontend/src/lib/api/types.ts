@@ -1094,6 +1094,35 @@ export interface DeckPreviewNoteStepResponse {
   position: number | null;
 }
 
+/** GET /api/v1/decks/:id/quiz response body: whether the deck can be quizzed and how many words each scope has. */
+export interface DeckQuizInfo {
+  available: boolean;
+  total: number;
+  studied: number;
+}
+
+export type DeckQuizScope = 'studied' | 'all';
+export type DeckQuizDirection = 'word' | 'meaning' | 'mixed';
+
+/** One four-option question; answer is the index of the correct option. */
+export interface DeckQuizQuestion {
+  direction: 'word' | 'meaning';
+  prompt: string;
+  part_of_speech: string;
+  options: string[];
+  answer: number;
+  /** The full entry, shown after the learner answers. */
+  forms: string;
+  meaning: string;
+  /** URL of the pronunciation, empty when the word has none. */
+  audio: string;
+}
+
+/** GET /api/v1/decks/:id/quiz/questions response body; shorter than requested when the scope has fewer words. */
+export interface DeckQuizQuestionsResponse {
+  questions: DeckQuizQuestion[];
+}
+
 /**
  * POST /api/v1/review/bury and /api/v1/review/suspend response body: both write only your own progress and create no
  * reviews rows; cards / queue_size / new_remaining describe the queue rebuilt over the same scope.

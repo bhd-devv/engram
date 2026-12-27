@@ -3,6 +3,7 @@ import HomeView from '../views/HomeView.svelte';
 import DecksView from '../views/DecksView.svelte';
 import DeckDetailView from '../views/DeckDetailView.svelte';
 import DeckPreviewView from '../views/DeckPreviewView.svelte';
+import DeckQuizView from '../views/DeckQuizView.svelte';
 import StatsView from '../views/StatsView.svelte';
 import MediaView from '../views/MediaView.svelte';
 import SettingsView from '../views/SettingsView.svelte';
@@ -90,6 +91,12 @@ export const routes: RouteDefinition[] = [
     path: '/decks/:id/preview',
     name: 'deck-preview',
     component: DeckPreviewView as unknown as RouteDefinition['component'],
+  },
+  {
+    // Self-check with four-option questions over a vocabulary deck; it writes no review progress.
+    path: '/decks/:id/quiz',
+    name: 'deck-quiz',
+    component: DeckQuizView as unknown as RouteDefinition['component'],
   },
   {
     path: '/decks/:id',

@@ -42,6 +42,10 @@ import {
   type DeckPreviewCardsResponse,
   type DeckPreviewSort,
   type DeckPreviewNoteStepResponse,
+  type DeckQuizDirection,
+  type DeckQuizInfo,
+  type DeckQuizQuestionsResponse,
+  type DeckQuizScope,
   type ReviewUndoResponse,
   type ApiErrorEnvelope,
   type UserProfile,
@@ -1202,6 +1206,26 @@ export class ApiClient {
     if (input.sort) params.set('sort', input.sort);
     return this.request<DeckPreviewNoteStepResponse>(
       `/api/v1/decks/${encodeURIComponent(deckId)}/preview/note-step?${params.toString()}`,
+    );
+  }
+
+  /** Whether a deck can be quizzed (GET /api/v1/decks/:id/quiz, reader role). */
+  async deckQuizInfo(deckId: string): Promise<DeckQuizInfo> {
+    return this.request<DeckQuizInfo>(`/api/v1/decks/${encodeURIComponent(deckId)}/quiz`);
+  }
+
+  /** Draw a new quiz (GET /api/v1/decks/:id/quiz/questions, reader role). It writes no progress. */
+  async deckQuizQuestions(
+    deckId: string,
+    input: { count: number; scope: DeckQuizScope; direction: DeckQuizDirection },
+  ): Promise<DeckQuizQuestionsResponse> {
+    const params = new URLSearchParams({
+      count: String(input.count),
+      scope: input.scope,
+      direction: input.direction,
+    });
+    return this.request<DeckQuizQuestionsResponse>(
+      `/api/v1/decks/${encodeURIComponent(deckId)}/quiz/questions?${params.toString()}`,
     );
   }
 
