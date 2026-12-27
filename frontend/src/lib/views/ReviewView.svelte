@@ -769,9 +769,9 @@
       case 2:
         return 'bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/80';
       case 3:
-        return 'bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-600 shadow-sm shadow-emerald-500/20 dark:bg-emerald-600 dark:hover:bg-emerald-500 font-semibold ring-2 ring-emerald-500/30';
+        return 'bg-lime-300 hover:bg-lime-400 text-lime-950 border border-lime-400 dark:bg-lime-300 dark:hover:bg-lime-200 dark:border-lime-300';
       case 4:
-        return 'bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-800/80';
+        return 'bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-600 shadow-sm shadow-emerald-500/20 dark:bg-emerald-600 dark:hover:bg-emerald-500 font-semibold ring-2 ring-emerald-500/30';
       default:
         return 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900';
     }
