@@ -62,9 +62,9 @@ describe('ReviewView edit entry', () => {
   }
 
   it('opens the editor with the review scope as the return path', async () => {
-    const target = await setup('/decks/d1/notes/n1');
+    await setup('/decks/d1/notes/n1');
 
-    (target.querySelector('[data-testid="review-edit"]') as HTMLButtonElement).click();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'e', bubbles: true }));
     await flush();
 
     const route = get(routeStore);
@@ -73,9 +73,9 @@ describe('ReviewView edit entry', () => {
   });
 
   it('carries the return path on the fallback link when the server sent no edit_href', async () => {
-    const target = await setup('');
+    await setup('');
 
-    (target.querySelector('[data-testid="review-edit"]') as HTMLButtonElement).click();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'e', bubbles: true }));
     await flush();
 
     const route = get(routeStore);

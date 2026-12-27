@@ -188,7 +188,6 @@ export const de: LocaleCatalog = {
   'review.shortcuts_graded': 'Enter: Antwort prüfen',
   'review.shortcuts_give_up': 'Enter / Leertaste: als Nochmal markieren und weiter',
   'review.shortcuts_result': 'Enter / Leertaste: weiter',
-  'review.edit': 'Bearbeiten',
   'review.scroll_to_answer': 'Zur Antwort scrollen',
   'review.bury': 'Zurückstellen',
   'review.bury_hint': 'Zurückstellen überspringt diese Karte bis morgen. Aussetzen blendet sie aus, bis Sie es in der Kartenliste des Stapels wieder aufheben.',

@@ -188,7 +188,6 @@ export const zhTW: LocaleCatalog = {
   'review.shortcuts_graded': 'Enter：送出答案',
   'review.shortcuts_give_up': 'Enter / 空白鍵：記為重來並繼續',
   'review.shortcuts_result': 'Enter / 空白鍵：繼續',
-  'review.edit': '編輯',
   'review.scroll_to_answer': '自動捲動到答案',
   'review.bury': '埋藏',
   'review.bury_hint': '埋藏：今天跳過，明天再出現。暫停：不再出現，直到在牌組的卡片清單中取消暫停。',

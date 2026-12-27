@@ -188,7 +188,6 @@ export const ko: LocaleCatalog = {
   'review.shortcuts_graded': 'Enter: 정답 확인',
   'review.shortcuts_give_up': 'Enter / Space: 다시로 표시하고 계속',
   'review.shortcuts_result': 'Enter / Space: 계속',
-  'review.edit': '편집',
   'review.scroll_to_answer': '정답으로 이동',
   'review.bury': '묻어 두기',
   'review.bury_hint': '묻어 두면 이 카드를 내일까지 건너뜁니다. 일시 중지하면 덱의 카드 목록에서 해제할 때까지 카드가 숨겨집니다.',

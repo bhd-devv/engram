@@ -18,7 +18,7 @@
   import Badge from '../components/ui/Badge.svelte';
   import Checkbox from '../components/ui/Checkbox.svelte';
   import HelpTip from '../components/ui/HelpTip.svelte';
-  import { ArrowLeft, Check, CircleAlert, CircleCheckBig, CircleX, Eye, EyeOff, PartyPopper, Pause, Pencil, Plus, RefreshCw, Undo2, X } from '@lucide/svelte';
+  import { ArrowLeft, Check, CircleAlert, CircleCheckBig, CircleX, Eye, EyeOff, PartyPopper, Pause, Plus, RefreshCw, Undo2, X } from '@lucide/svelte';
   import { withReturn } from '../return-to';
   import { navigate } from '../router';
   interface Props {
@@ -175,7 +175,7 @@
   // in the block that also holds the face it acts on. The negative margins stretch its background to the card's padding
   // edges, and the gradient above it fades out the face scrolling underneath.
   const ACTION_BAR =
-    'sticky bottom-0 z-10 -mx-6 px-6 sm:-mx-10 sm:px-10 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-background ' +
+    'sticky bottom-0 z-10 -mx-4 px-4 sm:-mx-5 sm:px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-background ' +
     "before:pointer-events-none before:absolute before:inset-x-0 before:-top-4 before:h-4 before:bg-linear-to-t before:from-background before:to-transparent before:content-['']";
 
   // The `<base href>` prefix for the reveal and the graded-result answer frames. Those two responses carry the answer HTML but
@@ -982,7 +982,7 @@
   <!-- The review page has no app bar: a long card needs the height. The title stays for assistive technology only, and the
        row keeps the queue status on the left and the way out on the right. -->
   <h1 class="sr-only">{$t('review.title')}</h1>
-  <div class="mb-5 flex items-start justify-between gap-3">
+  <div class="mb-3 flex items-start justify-between gap-3">
     <div class="flex min-w-0 flex-wrap items-center gap-2">
       <div
         class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white dark:bg-zinc-900 border border-border shadow-xs text-xs font-medium text-muted-foreground"
@@ -1002,8 +1002,8 @@
           <span>{$t('review.due_review')}</span>
           <strong class="font-mono text-foreground text-sm">{reviewRemaining}</strong>
         </span>
-        <span class="w-1 h-3 border-r border-input"></span>
-        <span class="text-muted-foreground" data-testid="review-session-done">
+        <span class="hidden w-1 h-3 border-r border-input md:inline"></span>
+        <span class="hidden text-muted-foreground md:inline" data-testid="review-session-done">
           {$t('review.done', { new: newDone, review: reviewDone })}
         </span>
       </div>
@@ -1013,6 +1013,21 @@
           <Undo2 class="size-3.5" aria-hidden="true" />
           <span>{undoLabel()}</span>
         </Button>
+      {/if}
+      <!-- The card's own actions share the status row, so they take no height from the card. A narrow screen shows their icons only. -->
+      {#if current && !loading && !error && !feedback}
+        <div class="flex items-center gap-1.5">
+          <Button variant="outline" size="sm" testId="review-bury" label={$t('review.bury')} title={$t('review.bury')} disabled={submitting} onclick={() => void bury()}>
+            <EyeOff class="size-3.5" aria-hidden="true" />
+            <span class="hidden sm:inline">{$t('review.bury')}</span>
+          </Button>
+          <Button variant="outline" size="sm" testId="review-suspend" label={$t('review.suspend')} title={$t('review.suspend')} disabled={submitting} onclick={() => void suspend()}>
+            <Pause class="size-3.5" aria-hidden="true" />
+            <span class="hidden sm:inline">{$t('review.suspend')}</span>
+          </Button>
+          <!-- The difference between the two buttons goes into a popover: a whole sentence beside every card is too conspicuous, and one click the first time it is unclear is enough. -->
+          <HelpTip testId="review-bury-hint" label={$t('help.review.bury_label')} text={$t('review.bury_hint')} />
+        </div>
       {/if}
       {#if scopeTags.length}
         <div class="flex flex-wrap items-center gap-1" data-testid="review-scope-tags">
@@ -1035,7 +1050,7 @@
     </a>
   </div>
   <div
-    class="card-elevated min-h-72 p-6 sm:p-10 rounded-2xl flex flex-col justify-center touch-manipulation select-none"
+    class="card-elevated min-h-56 p-4 sm:p-5 rounded-2xl flex flex-col justify-center touch-manipulation select-none"
     role="group"
     aria-label={$t('review.title')}
     ontouchstart={onTouchStart}
@@ -1112,31 +1127,10 @@
         </a>
       </div>
     {:else}
-      <!-- One rhythm for every answer flow: the toggle row, the question, the answer and the action bar sit 16px apart, and a
+      <!-- One rhythm for every answer flow: the question, the answer and the action bar sit 12px apart, and a
            divider with a 16px lead separates the answer from the question above it. A one-line card then reads question,
-           16px, divider, 16px, answer, so the answer stays next to the question it belongs to. -->
-      <article data-testid="review-card" data-card-id={current.card_id} class="space-y-4">
-        <div class="flex items-center justify-between gap-3 pb-3 border-b border-border">
-          <label class="flex items-center gap-2 -my-1 py-1 cursor-pointer">
-            <Checkbox
-              bind:checked={answerScrollEnabled}
-              testId="review-scroll-toggle"
-              label={$t('review.scroll_to_answer')}
-              onCheckedChange={(next) => setAnswerScroll(next)}
-            />
-            <span class="text-xs text-muted-foreground">{$t('review.scroll_to_answer')}</span>
-          </label>
-          <button
-            type="button"
-            onclick={gotoEdit}
-            data-testid="review-edit"
-            class="text-xs text-muted-foreground hover:text-foreground hover:bg-muted px-2.5 py-1 rounded-md transition-colors inline-flex items-center gap-1.5 cursor-pointer border border-input"
-          >
-            <Pencil class="size-3.5" aria-hidden="true" />
-            <span>{$t('review.edit')}</span>
-          </button>
-        </div>
-
+           12px, divider, 16px, answer, so the answer stays next to the question it belongs to. -->
+      <article data-testid="review-card" data-card-id={current.card_id} class="space-y-3">
         {#if renderFailed}
           <div
             class="flex flex-col gap-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100"
@@ -1428,27 +1422,24 @@
             {/if}
           </div>
         {/if}
-
-        {#if !feedback}
-          <div class="pt-4 border-t border-border flex items-center text-xs text-muted-foreground">
-            <div class="flex items-center gap-2">
-              <Button variant="outline" size="sm" testId="review-bury" disabled={submitting} onclick={() => void bury()}>
-                <EyeOff class="size-3.5" aria-hidden="true" />
-                <span>{$t('review.bury')}</span>
-              </Button>
-              <Button variant="outline" size="sm" testId="review-suspend" disabled={submitting} onclick={() => void suspend()}>
-                <Pause class="size-3.5" aria-hidden="true" />
-                <span>{$t('review.suspend')}</span>
-              </Button>
-              <!-- The difference between the two buttons goes into a popover: keeping a whole sentence at the bottom of every card is too conspicuous, and one click the first time it is unclear is enough. -->
-              <HelpTip testId="review-bury-hint" label={$t('help.review.bury_label')} text={$t('review.bury_hint')} />
-            </div>
-          </div>
-        {/if}
       </article>
     {/if}
   </div>
-  <p class="mt-4 text-center text-xs text-muted-foreground">
-    {feedback ? $t('review.shortcuts_result') : machineGraded ? (gradedRevealed ? $t('review.shortcuts_give_up') : $t('review.shortcuts_graded')) : revealed ? $t('review.shortcuts') : $t('review.shortcuts_reveal')}{lastUndo ? ` · ${$t('review.shortcuts_undo')}` : ''}
-  </p>
+  <!-- The scroll preference is set once and rarely touched, so it sits below the card with the shortcuts. -->
+  <div class="mt-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
+    <p>
+      {feedback ? $t('review.shortcuts_result') : machineGraded ? (gradedRevealed ? $t('review.shortcuts_give_up') : $t('review.shortcuts_graded')) : revealed ? $t('review.shortcuts') : $t('review.shortcuts_reveal')}{lastUndo ? ` · ${$t('review.shortcuts_undo')}` : ''}
+    </p>
+    {#if current && !loading && !error}
+      <label class="flex items-center gap-2 cursor-pointer">
+        <Checkbox
+          bind:checked={answerScrollEnabled}
+          testId="review-scroll-toggle"
+          label={$t('review.scroll_to_answer')}
+          onCheckedChange={(next) => setAnswerScroll(next)}
+        />
+        <span>{$t('review.scroll_to_answer')}</span>
+      </label>
+    {/if}
+  </div>
 </Page>

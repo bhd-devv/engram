@@ -190,7 +190,6 @@ export const ru: LocaleCatalog = {
   'review.shortcuts_graded': 'Enter: проверить ответ',
   'review.shortcuts_give_up': 'Enter / Пробел: отметить «Снова» и продолжить',
   'review.shortcuts_result': 'Enter / Пробел: продолжить',
-  'review.edit': 'Редактировать',
   'review.scroll_to_answer': 'Перейти к ответу',
   'review.bury': 'Отложить',
   'review.bury_hint': 'Отложить пропускает эту карточку до завтра. Приостановить скрывает её, пока вы не снимете приостановку в списке карточек колоды.',

@@ -188,7 +188,6 @@ export const es: LocaleCatalog = {
   'review.shortcuts_graded': 'Intro: comprobar respuesta',
   'review.shortcuts_give_up': 'Intro / Espacio: marcar como Otra vez y continuar',
   'review.shortcuts_result': 'Intro / Espacio: continuar',
-  'review.edit': 'Editar',
   'review.scroll_to_answer': 'Ir a la respuesta',
   'review.bury': 'Enterrar',
   'review.bury_hint': 'Enterrar salta esta tarjeta hasta mañana. Suspender la oculta hasta que la reactives en la lista de tarjetas del mazo.',

@@ -284,12 +284,13 @@ describe('ReviewView face HTML in the frame, edit, and bury parity', () => {
     expect(html).toContain('data-testid="review-graded-submit"');
   });
 
-  it('shows the edit and bury controls with catalog labels for an active card', () => {
+  it('shows the bury and suspend controls with catalog labels for an active card', () => {
     const basic = gradedCard('basic', { front: 'Q', back: 'A' });
     const { html } = render(ReviewView, {
       props: { initialLoading: false, initialCards: [basic] },
     });
-    expect(html).toContain('data-testid="review-edit"');
+    // Editing stays on the `e` key only, so the card keeps the height a button row would take.
+    expect(html).not.toContain('data-testid="review-edit"');
     expect(html).toContain('data-testid="review-bury"');
     expect(html).toContain('data-testid="review-suspend"');
     expect(html).toContain('data-testid="review-bury-hint"');
@@ -297,15 +298,13 @@ describe('ReviewView face HTML in the frame, edit, and bury parity', () => {
     expect(html).toContain('aria-label="埋藏与暂停是什么意思？"');
     expect(html).not.toContain('埋藏：今天跳过');
     // The string comes from the language pack, not a bare key.
-    expect(html).toContain('编辑');
     expect(html).toContain('埋藏');
     expect(html).toContain('暂停');
     expect(html).not.toContain('review.suspend');
-    expect(html).not.toContain('review.edit');
     expect(html).not.toContain('review.bury');
   });
 
-  it('drops the bury control on the graded result panel but keeps edit', () => {
+  it('drops the bury control on the graded result panel', () => {
     const feedback: GradedFeedback = {
       verdict: 'correct',
       score: 1,
@@ -320,7 +319,6 @@ describe('ReviewView face HTML in the frame, edit, and bury parity', () => {
         initialFeedback: feedback,
       },
     });
-    expect(html).toContain('data-testid="review-edit"');
     expect(html).not.toContain('data-testid="review-bury"');
   });
 

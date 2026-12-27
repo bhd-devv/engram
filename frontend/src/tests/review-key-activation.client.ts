@@ -84,13 +84,13 @@ describe('ReviewView header key activation', () => {
     expect(target.querySelector('[data-testid="review-answer"]')).toBeNull();
   }
 
-  it('leaves Space and Enter to the edit button', async () => {
+  it('leaves Space and Enter to the bury button', async () => {
     const target = await mountView();
-    const edit = control(target, 'review-edit');
+    const bury = control(target, 'review-bury');
 
-    expect(press(edit, ' ')).toBe(false);
+    expect(press(bury, ' ')).toBe(false);
     expectCardNotRevealed(target);
-    expect(press(edit, 'Enter')).toBe(false);
+    expect(press(bury, 'Enter')).toBe(false);
     expectCardNotRevealed(target);
   });
 

@@ -188,7 +188,6 @@ export const ja: LocaleCatalog = {
   'review.shortcuts_graded': 'Enter: 答えを確認',
   'review.shortcuts_give_up': 'Enter / Space: もう一度にして続行',
   'review.shortcuts_result': 'Enter / Space: 続ける',
-  'review.edit': '編集',
   'review.scroll_to_answer': '答えまでスクロール',
   'review.bury': '延期',
   'review.bury_hint': '延期するとこのカードは明日までスキップされます。停止すると、デッキのカード一覧で停止を解除するまで表示されません。',

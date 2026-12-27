@@ -188,7 +188,6 @@ export const fr: LocaleCatalog = {
   'review.shortcuts_graded': 'Entrée : vérifier la réponse',
   'review.shortcuts_give_up': 'Entrée / Espace : marquer comme « Encore » et continuer',
   'review.shortcuts_result': 'Entrée / Espace : continuer',
-  'review.edit': 'Modifier',
   'review.scroll_to_answer': 'Aller à la réponse',
   'review.bury': 'Ignorer',
   'review.bury_hint': '« Ignorer » reporte cette carte à demain. « Suspendre » la masque jusqu\'à ce que vous la réactiviez dans la liste des cartes du paquet.',

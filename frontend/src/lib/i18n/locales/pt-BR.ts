@@ -188,7 +188,6 @@ export const ptBR: LocaleCatalog = {
   'review.shortcuts_graded': 'Enter: conferir resposta',
   'review.shortcuts_give_up': 'Enter / Espaço: marcar como Errei e continuar',
   'review.shortcuts_result': 'Enter / Espaço: continuar',
-  'review.edit': 'Editar',
   'review.scroll_to_answer': 'Rolar até a resposta',
   'review.bury': 'Enterrar',
   'review.bury_hint': 'Enterrar pula este cartão até amanhã. Suspender o oculta até você reativá-lo na lista de cartões do baralho.',
