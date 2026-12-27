@@ -2091,4 +2091,5 @@ export const es: LocaleCatalog = {
   'weak.empty.today': 'Hoy no hay palabras valoradas por debajo de «Fácil».',
   'weak.empty.all': 'No hay palabras cuya última valoración sea inferior a «Fácil».',
   'weak.empty.filtered': 'No hay palabras con las valoraciones seleccionadas.',
+  'review.extra_new.deck': 'Mazo',
 };

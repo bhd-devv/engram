@@ -2091,4 +2091,5 @@ export const de: LocaleCatalog = {
   'weak.empty.today': 'Heute keine Wörter schlechter als „Einfach“ bewertet.',
   'weak.empty.all': 'Keine Wörter mit einer letzten Bewertung schlechter als „Einfach“.',
   'weak.empty.filtered': 'Keine Wörter mit den gewählten Bewertungen.',
+  'review.extra_new.deck': 'Stapel',
 };

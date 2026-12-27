@@ -1,12 +1,13 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { mount, unmount, flushSync } from 'svelte';
 import WeakWordsView from '../lib/views/WeakWordsView.svelte';
+import HomeView from '../lib/views/HomeView.svelte';
 import { apiClient } from '../lib/api';
-import type { WeakWordsResponse } from '../lib/api';
+import type { ApiClient, Deck, StatsSummary, WeakWordsResponse } from '../lib/api';
 import { routeStore, matchRoute } from '../lib/router';
 import { setLocale } from '../lib/i18n';
 
-/** Weak words: the filters sent to the server, and the read-only rows. */
+/** Weak words: the filters sent to the server, the read-only rows, and the entries on the home page. */
 describe('weak words', () => {
   let instance: ReturnType<typeof mount> | null = null;
   let target: HTMLElement;
@@ -89,5 +90,26 @@ describe('weak words', () => {
     expect(el('weak-failed')).not.toBeNull();
     await click('weak-retry');
     expect(el('weak-list')).not.toBeNull();
+  });
+
+  it.each([
+    { due: 0, remaining: 7, offered: true },
+    { due: 0, remaining: 0, offered: false },
+    { due: 3, remaining: 7, offered: false },
+  ])('home offers another batch only when today is done and new cards remain: %o', async ({ due, remaining, offered }) => {
+    setLocale('en');
+    target = document.createElement('div');
+    document.body.appendChild(target);
+    const client = {
+      getStatsSummary: vi.fn().mockResolvedValue({ due, new_available: 0, retention_total: 0 } as StatsSummary),
+      getDecks: vi.fn().mockResolvedValue({ decks: [{ id: 'd1', name: 'Words', paused: false } as Deck] }),
+      getDeckQueueCounts: vi.fn().mockResolvedValue({
+        decks: [{ deck_id: 'd1', new_count: 0, review_count: due, studied_count: 1, remaining_count: remaining }],
+      }),
+    } as unknown as ApiClient;
+    instance = mount(HomeView, { target, props: { client } });
+    await flush();
+    expect(el('home-weak-words')?.getAttribute('href')).toBe('/weak-words');
+    expect(el('home-extra-new') !== null).toBe(offered);
   });
 });

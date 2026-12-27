@@ -13,7 +13,7 @@
   import DeckProgressBar from '../components/DeckProgressBar.svelte';
   import { listClasses } from '../components/ui/variants';
   import { cn } from '../components/ui/utils';
-  import { ArrowRight, BookOpenCheck, CalendarClock, CheckCheck, CircleCheck, CirclePause, Layers, Play, RefreshCw, Target } from '@lucide/svelte';
+  import { ArrowRight, BookOpenCheck, CalendarClock, CheckCheck, CircleCheck, CirclePause, Layers, Play, Plus, RefreshCw, Target } from '@lucide/svelte';
   import EmptyState from '../components/ui/EmptyState.svelte';
 
   interface Props {
@@ -44,6 +44,9 @@
   let queueCounts = $state<Record<string, DeckQueueCount>>({});
   // The home list shows what the default review queue draws on, so the decks the user paused stay on the deck list page only.
   let activeDecks = $derived(decks.filter((deck) => !deck.paused));
+
+  // New cards beyond today's allowance. The review page holds the form that adds them, once its queue is empty.
+  let moreNewCards = $derived(activeDecks.some((deck) => (queueCounts[deck.id]?.remaining_count ?? 0) > 0));
 
   // A count above zero is today's work and reads in the foreground colour; a zero fades to grey.
   function countClass(count: number): string {
@@ -125,6 +128,12 @@
             </Button>
           {:else}
             <Badge variant="success" class="px-2.5 py-1"><CircleCheck class="size-3.5" aria-hidden="true" />{$t('home.all_caught_up')}</Badge>
+            {#if moreNewCards}
+              <Button href="/review" testId="home-extra-new" variant="primary" size="lg">
+                <Plus class="size-4" aria-hidden="true" />
+                <span>{$t('review.extra_new.submit')}</span>
+              </Button>
+            {/if}
           {/if}
         {/snippet}
       </PageHeader>

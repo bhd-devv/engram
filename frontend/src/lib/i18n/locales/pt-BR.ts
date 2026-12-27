@@ -2091,4 +2091,5 @@ export const ptBR: LocaleCatalog = {
   'weak.empty.today': 'Nenhuma palavra avaliada abaixo de “Fácil” hoje.',
   'weak.empty.all': 'Nenhuma palavra com a última avaliação abaixo de “Fácil”.',
   'weak.empty.filtered': 'Nenhuma palavra com as avaliações selecionadas.',
+  'review.extra_new.deck': 'Baralho',
 };

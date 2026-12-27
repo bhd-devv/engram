@@ -2090,4 +2090,5 @@ export const en: LocaleCatalog = {
   'weak.empty.today': 'No words rated below Easy today.',
   'weak.empty.all': 'No words with a last rating below Easy.',
   'weak.empty.filtered': 'No words with the selected ratings.',
+  'review.extra_new.deck': 'Deck',
 };

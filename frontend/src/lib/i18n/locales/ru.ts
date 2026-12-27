@@ -2119,4 +2119,5 @@ export const ru: LocaleCatalog = {
   'weak.empty.today': 'Сегодня нет слов с оценкой ниже «Легко».',
   'weak.empty.all': 'Нет слов, последняя оценка которых ниже «Легко».',
   'weak.empty.filtered': 'Нет слов с выбранными оценками.',
+  'review.extra_new.deck': 'Колода',
 };

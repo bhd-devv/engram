@@ -2091,4 +2091,5 @@ export const ja: LocaleCatalog = {
   'weak.empty.today': '今日「簡単」より低く評価した単語はありません。',
   'weak.empty.all': '最後の評価が「簡単」より低い単語はありません。',
   'weak.empty.filtered': '選択した評価の単語はありません。',
+  'review.extra_new.deck': 'デッキ',
 };

@@ -2090,4 +2090,5 @@ export const zhTW: LocaleCatalog = {
   'weak.empty.today': '今天沒有評分低於「簡單」的單字。',
   'weak.empty.all': '沒有最近一次評分低於「簡單」的單字。',
   'weak.empty.filtered': '沒有符合所選評分的單字。',
+  'review.extra_new.deck': '牌組',
 };

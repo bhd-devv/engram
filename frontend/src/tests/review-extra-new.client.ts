@@ -9,7 +9,7 @@ import { faces } from './card-face-fixture';
  * "One more round": when a single-deck review scope's queue is empty but the deck still has
  * new cards beyond today's quota, the completion page offers an extra-round entry; the
  * default count comes from the server (daily cap) and the user can change it; submitting
- * refetches the queue. Multi-deck scopes do not show it.
+ * refetches the queue. A scope of several decks offers each deck that still has new cards.
  */
 describe('ReviewView another batch of new cards', () => {
   let instance: ReturnType<typeof mount> | null = null;
@@ -155,14 +155,43 @@ describe('ReviewView another batch of new cards', () => {
     expect(target.querySelector('[data-testid="review-extra-new"]')).toBeNull();
   });
 
-  it('does not ask for a multi-deck or all-deck scope', async () => {
-    for (const search of ['?deck=d1&deck=d2', '']) {
-      const { getExtraNew, target } = await setup(search);
-      expect(getExtraNew).not.toHaveBeenCalled();
-      expect(target.querySelector('[data-testid="review-extra-new"]')).toBeNull();
-      if (instance) unmount(instance);
-      instance = null;
-      document.body.innerHTML = '';
-    }
+  /** Three decks: d1 has nothing left, d2 was not studied today, d3 was; d4 is paused. */
+  async function setupDecks(search: string) {
+    setLocale('en');
+    window.history.replaceState({}, '', `/review${search}`);
+    const fake = fakeClient(status);
+    fake.getExtraNew.mockImplementation(async (id: string) => ({
+      ...status,
+      deck_id: id,
+      new_used: id === 'd2' ? 0 : 5,
+      suggested_count: id === 'd1' ? 0 : id === 'd2' ? 4 : 5,
+    }));
+    const decks = ['d1', 'd2', 'd3', 'd4'].map((id) => ({ id, name: `Deck ${id}`, paused: id === 'd4' }));
+    Object.assign(fake.client, { getDecks: vi.fn().mockResolvedValue({ decks }) });
+    const target = document.createElement('div');
+    document.body.appendChild(target);
+    instance = mount(ReviewView, { target, props: { client: fake.client } });
+    await flush();
+    return { target, ...fake };
+  }
+
+  it('offers the active decks of an all-deck scope and starts with the one studied today', async () => {
+    const { target, getExtraNew, addExtraNew, getDueCards } = await setupDecks('');
+    expect(getExtraNew.mock.calls.map((call) => call[0])).toEqual(['d1', 'd2', 'd3']);
+    expect(target.querySelector('[data-testid="review-extra-deck"]')?.textContent).toContain('Deck d3');
+    expect(countInput(target).value).toBe('5');
+    (target.querySelector('[data-testid="review-extra-submit"]') as HTMLElement).click();
+    await flush();
+    expect(addExtraNew).toHaveBeenCalledWith('d3', 5);
+    expect(getDueCards).toHaveBeenCalledTimes(2);
+    expect(target.querySelector('[data-testid="review-card"]')).not.toBeNull();
+  });
+
+  it('asks only for the decks named in the address', async () => {
+    const { target, getExtraNew } = await setupDecks('?deck=d1&deck=d2');
+    expect(getExtraNew.mock.calls.map((call) => call[0])).toEqual(['d1', 'd2']);
+    // One deck can be extended, so there is nothing to choose; its name tells which deck the form is about.
+    expect(target.querySelector('[data-testid="review-extra-deck"]')).toBeNull();
+    expect(target.querySelector('[data-testid="review-extra-new"]')?.textContent).toContain('Deck d2');
   });
 });

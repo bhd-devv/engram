@@ -2091,4 +2091,5 @@ export const fr: LocaleCatalog = {
   'weak.empty.today': 'Aucun mot noté en dessous de « Facile » aujourd’hui.',
   'weak.empty.all': 'Aucun mot dont la dernière note est en dessous de « Facile ».',
   'weak.empty.filtered': 'Aucun mot avec les notes sélectionnées.',
+  'review.extra_new.deck': 'Paquet',
 };

@@ -2091,4 +2091,5 @@ export const ko: LocaleCatalog = {
   'weak.empty.today': '오늘 ‘쉬움’보다 낮게 평가한 단어가 없습니다.',
   'weak.empty.all': '마지막 평가가 ‘쉬움’보다 낮은 단어가 없습니다.',
   'weak.empty.filtered': '선택한 평가의 단어가 없습니다.',
+  'review.extra_new.deck': '덱',
 };

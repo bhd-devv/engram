@@ -15,6 +15,7 @@
 
   import Skeleton from '../components/ui/Skeleton.svelte';
   import Button from '../components/ui/Button.svelte';
+  import Select from '../components/ui/Select.svelte';
   import Badge from '../components/ui/Badge.svelte';
   import HelpTip from '../components/ui/HelpTip.svelte';
   import { ArrowLeft, Check, ChevronLeft, ChevronRight, CircleAlert, CircleCheckBig, CircleX, Eye, EyeOff, PartyPopper, Pause, Plus, RefreshCw, Undo2, X } from '@lucide/svelte';
@@ -191,9 +192,12 @@
   const previousCard = $derived(position > 0 ? (queue[position - 1] ?? null) : null);
   const nextCard = $derived(position >= 0 ? (queue[position + 1] ?? null) : null);
 
-  // "One more round": when the queue is empty and the review scope happens to be a single deck, read today's new card quota; if there are still new cards beyond today's quota
-  // the completion page offers an append entry. The daily new card cap is a study goal rather than a hard limit, and appending only applies to today and only to yourself.
-  let extraStatus = $state<ExtraNewStatus | null>(null);
+  // "One more round": when the queue is empty, read today's new card quota of every deck in the review scope. Each deck that still has new cards
+  // beyond today's quota can be extended from the completion page. The daily new card cap is a study goal rather than a hard limit, and appending
+  // only applies to today and only to yourself.
+  let extraOffers = $state<{ name: string; status: ExtraNewStatus }[]>([]);
+  let extraDeck = $state('');
+  const extraStatus = $derived(extraOffers.find((offer) => offer.status.deck_id === extraDeck)?.status ?? null);
   // The quota request is in progress: the completion page waits for it to finish before appearing as a whole, otherwise "review complete" would flash first and the append form would be inserted afterwards.
   let extraLoading = $state(false);
   // The raw text of the input (a string): number inputs do not use bind:value, otherwise an empty string is coerced to null and there is nothing left to validate.
@@ -204,7 +208,6 @@
   const extraMax = $derived(
     extraStatus ? Math.min(extraStatus.max_count, Math.max(extraStatus.new_available - extraStatus.new_left, 0)) : 0,
   );
-  const showExtra = $derived(extraStatus !== null && !extraStatus.new_unlimited && extraStatus.suggested_count > 0);
   // The current card's answer flow, read off the due-card payload. The plain-text fallback takes the first field in
   // config order as the question side and the rest as the answer side, so the answer stays out of it before the reveal.
   const machineGraded = $derived(current?.machine_graded ?? false);
@@ -428,36 +431,48 @@
     scrollToAnswer(answerStart ?? report.frame, anchorTop);
   }
 
-  /** Returns the deck's public id when the review scope is exactly one deck; multiple decks and all decks return null ("one more round" works per single deck only). */
-  function singleDeck(): string | null {
-    const decks = selectedDecks();
-    return decks?.length === 1 ? (decks[0] ?? null) : null;
+  /**
+   * The decks "one more round" can extend. One deck in the address needs no name; otherwise the names come from the deck list, and
+   * the all-deck scope leaves out paused decks because the default queue does not draw on them.
+   */
+  async function extraCandidates(): Promise<{ id: string; name: string }[]> {
+    const selected = selectedDecks();
+    if (selected?.length === 1) return selected.map((id) => ({ id, name: '' }));
+    const { decks } = await client.getDecks();
+    return decks.filter((deck) => (selected ? selected.includes(deck.id) : !deck.paused));
   }
 
-  /** Read the current deck's new card quota for today; when the scope is not a single deck or the read fails, no append entry is shown, without interrupting the completion page. */
+  /** Read today's new card quota of the decks in scope; a failed read offers nothing for that deck and never interrupts the completion page. */
   async function loadExtraNew(): Promise<void> {
-    const deck = singleDeck();
-    if (!deck) {
-      extraStatus = null;
-      return;
-    }
     extraLoading = true;
     try {
-      const status = await client.getExtraNew(deck, selectedTags() ?? []);
-      extraStatus = status;
-      extraCount = String(status.suggested_count);
-      extraInvalid = false;
+      const candidates = await extraCandidates();
+      const offers = await Promise.all(
+        candidates.map(async ({ id, name }) => {
+          const status = await client.getExtraNew(id, selectedTags() ?? []).catch(() => null);
+          return status && !status.new_unlimited && status.suggested_count > 0 ? [{ name, status }] : [];
+        }),
+      );
+      extraOffers = offers.flat();
+      // The deck studied today is the likeliest one to continue with.
+      const first = extraOffers.find((offer) => offer.status.new_used > 0) ?? extraOffers[0];
+      selectExtraDeck(first?.status.deck_id ?? '');
     } catch {
-      extraStatus = null;
+      extraOffers = [];
     } finally {
       extraLoading = false;
     }
   }
 
+  function selectExtraDeck(id: string): void {
+    extraDeck = id;
+    extraCount = String(extraStatus?.suggested_count ?? '');
+    extraInvalid = false;
+  }
+
   /** Append new cards for today by the entered count, then refetch the queue on success so the new cards appear. */
   async function addExtraNew(): Promise<void> {
-    const deck = singleDeck();
-    if (!deck || !extraStatus || extraBusy) return;
+    if (!extraStatus || extraBusy) return;
     const count = Number(extraCount);
     if (extraCount.trim() === '' || !Number.isInteger(count) || count < 1 || count > extraMax) {
       extraInvalid = true;
@@ -466,8 +481,8 @@
     extraInvalid = false;
     extraBusy = true;
     try {
-      await client.addExtraNew(deck, count);
-      extraStatus = null;
+      await client.addExtraNew(extraStatus.deck_id, count);
+      extraOffers = [];
       await loadQueue();
     } catch (cause) {
       toast.error($t(cause instanceof ApiClientError && cause.isForbidden ? 'error.forbidden' : 'review.extra_new.failed'));
@@ -1003,7 +1018,7 @@
   $effect(() => {
     if (loading || error) return;
     if (current) {
-      extraStatus = null;
+      extraOffers = [];
       return;
     }
     void loadExtraNew();
@@ -1151,7 +1166,7 @@
           {/if}
         </div>
         <p class="text-lg font-medium text-foreground/90">{$t('review.empty')}</p>
-        {#if showExtra && extraStatus}
+        {#if extraStatus}
           <form
             class="mx-auto mt-6 max-w-sm space-y-3 rounded-xl border border-border p-4 text-left"
             data-testid="review-extra-new"
@@ -1161,6 +1176,19 @@
               void addExtraNew();
             }}
           >
+            {#if extraOffers.length > 1}
+              <Select
+                class="w-full"
+                testId="review-extra-deck"
+                value={extraDeck}
+                options={extraOffers.map((offer) => ({ value: offer.status.deck_id, label: offer.name }))}
+                ariaLabel={$t('review.extra_new.deck')}
+                allowDeselect={false}
+                onValueChange={selectExtraDeck}
+              />
+            {:else if extraOffers[0]?.name}
+              <p class="text-sm font-medium text-foreground">{extraOffers[0].name}</p>
+            {/if}
             <p class="text-sm text-foreground">{$t('review.extra_new.goal_done', { count: extraStatus.new_used })}</p>
             <div class="flex items-end gap-2">
               <div class="min-w-0 flex-1">

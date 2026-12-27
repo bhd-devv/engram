@@ -2119,4 +2119,5 @@ export const uk: LocaleCatalog = {
   'weak.empty.today': 'Сьогодні немає слів з оцінкою, нижчою за «Легко».',
   'weak.empty.all': 'Немає слів, остання оцінка яких нижча за «Легко».',
   'weak.empty.filtered': 'Немає слів із вибраними оцінками.',
+  'review.extra_new.deck': 'Колода',
 };

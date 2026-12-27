@@ -2089,4 +2089,5 @@ export const zhCN: LocaleCatalog = {
   'weak.empty.today': '今天没有评分低于“简单”的单词。',
   'weak.empty.all': '没有最近一次评分低于“简单”的单词。',
   'weak.empty.filtered': '没有符合所选评分的单词。',
+  'review.extra_new.deck': '卡组',
 };
