@@ -4,6 +4,7 @@ import DecksView from '../views/DecksView.svelte';
 import DeckDetailView from '../views/DeckDetailView.svelte';
 import DeckPreviewView from '../views/DeckPreviewView.svelte';
 import DeckQuizView from '../views/DeckQuizView.svelte';
+import WeakWordsView from '../views/WeakWordsView.svelte';
 import StatsView from '../views/StatsView.svelte';
 import MediaView from '../views/MediaView.svelte';
 import SettingsView from '../views/SettingsView.svelte';
@@ -99,6 +100,12 @@ export const routes: RouteDefinition[] = [
     component: DeckQuizView as unknown as RouteDefinition['component'],
   },
   {
+    // Read-only list of the words rated below Easy, for one deck here and for every deck at /weak-words.
+    path: '/decks/:id/weak-words',
+    name: 'deck-weak-words',
+    component: WeakWordsView as unknown as RouteDefinition['component'],
+  },
+  {
     path: '/decks/:id',
     name: 'deck-detail',
     component: DeckDetailView as unknown as RouteDefinition['component'],
@@ -141,6 +148,11 @@ export const routes: RouteDefinition[] = [
     path: '/review',
     name: 'review',
     component: ReviewView as unknown as RouteDefinition['component'],
+  },
+  {
+    path: '/weak-words',
+    name: 'weak-words',
+    component: WeakWordsView as unknown as RouteDefinition['component'],
   },
   {
     path: '/stats',

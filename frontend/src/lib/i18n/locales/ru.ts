@@ -2107,4 +2107,16 @@ export const ru: LocaleCatalog = {
   'deck.quiz.typed.override': 'Мой вариант правильный',
   'review.previous_card': 'Предыдущая карточка',
   'review.next_card': 'Следующая карточка',
+  // ---- Weak words ----
+  'weak.title': 'Слабые слова',
+  'weak.hint.today': 'Слова, которые вы сегодня хотя бы раз оценили ниже «Легко». Просмотр ничего не меняет.',
+  'weak.hint.all': 'Слова, последняя оценка которых ниже «Легко». Просмотр ничего не меняет.',
+  'weak.period': 'Период',
+  'weak.period.today': 'Сегодня',
+  'weak.period.all': 'За всё время',
+  'weak.ratings': 'Оценки',
+  'weak.failed': 'Не удалось загрузить слова.',
+  'weak.empty.today': 'Сегодня нет слов с оценкой ниже «Легко».',
+  'weak.empty.all': 'Нет слов, последняя оценка которых ниже «Легко».',
+  'weak.empty.filtered': 'Нет слов с выбранными оценками.',
 };

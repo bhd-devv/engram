@@ -1094,6 +1094,29 @@ export interface DeckPreviewNoteStepResponse {
   position: number | null;
 }
 
+export type WeakWordsPeriod = 'today' | 'all';
+
+/** One word the caller rated below Easy, as plain text. */
+export interface WeakWord {
+  note_id: string;
+  word: string;
+  /** Empty when the note type has no such field. */
+  part_of_speech: string;
+  meaning: string;
+  rating: 1 | 2 | 3;
+}
+
+/** GET /api/v1/weak-words and /api/v1/decks/:id/weak-words response body. */
+export interface WeakWordsResponse {
+  words: WeakWord[];
+  /** Words per rating over the whole period, whatever ratings are selected. */
+  counts: Record<number, number>;
+  /** Words with a selected rating, over every page. */
+  total: number;
+  page: number;
+  per_page: number;
+}
+
 /** GET /api/v1/decks/:id/quiz response body: whether the deck can be quizzed and how many words each scope has. */
 export interface DeckQuizInfo {
   available: boolean;

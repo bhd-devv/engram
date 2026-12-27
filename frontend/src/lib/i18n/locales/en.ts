@@ -2078,4 +2078,16 @@ export const en: LocaleCatalog = {
   'deck.quiz.typed.override': 'My answer is correct',
   'review.previous_card': 'Previous card',
   'review.next_card': 'Next card',
+  // ---- Weak words ----
+  'weak.title': 'Weak words',
+  'weak.hint.today': 'Words you rated below Easy at least once today. Viewing changes nothing.',
+  'weak.hint.all': 'Words whose last rating is below Easy. Viewing changes nothing.',
+  'weak.period': 'Period',
+  'weak.period.today': 'Today',
+  'weak.period.all': 'All time',
+  'weak.ratings': 'Ratings',
+  'weak.failed': 'Could not load the words.',
+  'weak.empty.today': 'No words rated below Easy today.',
+  'weak.empty.all': 'No words with a last rating below Easy.',
+  'weak.empty.filtered': 'No words with the selected ratings.',
 };

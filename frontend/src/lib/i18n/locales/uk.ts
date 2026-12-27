@@ -2107,4 +2107,16 @@ export const uk: LocaleCatalog = {
   'deck.quiz.typed.override': 'Мій варіант правильний',
   'review.previous_card': 'Попередня картка',
   'review.next_card': 'Наступна картка',
+  // ---- Weak words ----
+  'weak.title': 'Слабкі слова',
+  'weak.hint.today': 'Слова, які ви сьогодні хоча б раз оцінили нижче за «Легко». Перегляд нічого не змінює.',
+  'weak.hint.all': 'Слова, остання оцінка яких нижча за «Легко». Перегляд нічого не змінює.',
+  'weak.period': 'Період',
+  'weak.period.today': 'Сьогодні',
+  'weak.period.all': 'За весь час',
+  'weak.ratings': 'Оцінки',
+  'weak.failed': 'Не вдалося завантажити слова.',
+  'weak.empty.today': 'Сьогодні немає слів з оцінкою, нижчою за «Легко».',
+  'weak.empty.all': 'Немає слів, остання оцінка яких нижча за «Легко».',
+  'weak.empty.filtered': 'Немає слів із вибраними оцінками.',
 };

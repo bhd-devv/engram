@@ -24,7 +24,7 @@
   import ColumnResizeHandle from '../components/ui/ColumnResizeHandle.svelte';
   import PackageExportOptions from '../components/PackageExportOptions.svelte';
   import { DropdownMenu } from 'bits-ui';
-  import { ChevronLeft, ChevronRight, CirclePause, CirclePlay, Copy, Download, Eye, FileText, ListChecks, MoreHorizontal, Pause, Pencil, Play, Plus, RefreshCw, Search, SearchX, Tags, Trash2, X } from '@lucide/svelte';
+  import { BookOpenCheck, ChevronLeft, ChevronRight, CirclePause, CirclePlay, Copy, Download, Eye, FileText, ListChecks, MoreHorizontal, Pause, Pencil, Play, Plus, RefreshCw, Search, SearchX, Tags, Trash2, X } from '@lucide/svelte';
   import EmptyState from '../components/ui/EmptyState.svelte';
 
   interface Props {
@@ -636,6 +636,15 @@
       >
         <Eye class="size-4" aria-hidden="true" />
         <span>{$t('deck.preview.open')}</span>
+      </Button>
+      <Button
+        variant="outline"
+        size="lg"
+        href={`/decks/${encodeURIComponent(deckId)}/weak-words`}
+        testId="deck-weak-words-open"
+      >
+        <BookOpenCheck class="size-4" aria-hidden="true" />
+        <span>{$t('weak.title')}</span>
       </Button>
       {#if quizAvailable}
         <Button

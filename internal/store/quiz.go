@@ -43,7 +43,7 @@ func (s *NoteStore) QuizNotes(ctx context.Context, ids []uint64) ([]Note, error)
 		return notes, nil
 	}
 	err := s.db.WithContext(ctx).
-		Select("id", "note_type_id", "fields_json").
+		Select("id", "public_id", "note_type_id", "fields_json").
 		Where("id IN ?", ids).
 		Find(&notes).Error
 	if err != nil {

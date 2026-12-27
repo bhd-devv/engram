@@ -2079,4 +2079,16 @@ export const ja: LocaleCatalog = {
   'deck.quiz.typed.override': '自分の答えは正しい',
   'review.previous_card': '前のカード',
   'review.next_card': '次のカード',
+  // ---- Weak words ----
+  'weak.title': '苦手な単語',
+  'weak.hint.today': '今日一度でも「簡単」より低く評価した単語です。表示しても何も変わりません。',
+  'weak.hint.all': '最後の評価が「簡単」より低い単語です。表示しても何も変わりません。',
+  'weak.period': '期間',
+  'weak.period.today': '今日',
+  'weak.period.all': '全期間',
+  'weak.ratings': '評価',
+  'weak.failed': '単語を読み込めませんでした。',
+  'weak.empty.today': '今日「簡単」より低く評価した単語はありません。',
+  'weak.empty.all': '最後の評価が「簡単」より低い単語はありません。',
+  'weak.empty.filtered': '選択した評価の単語はありません。',
 };

@@ -2079,4 +2079,16 @@ export const es: LocaleCatalog = {
   'deck.quiz.typed.override': 'Mi respuesta es correcta',
   'review.previous_card': 'Tarjeta anterior',
   'review.next_card': 'Tarjeta siguiente',
+  // ---- Weak words ----
+  'weak.title': 'Palabras débiles',
+  'weak.hint.today': 'Palabras que hoy valoraste al menos una vez por debajo de «Fácil». Verlas no cambia nada.',
+  'weak.hint.all': 'Palabras cuya última valoración es inferior a «Fácil». Verlas no cambia nada.',
+  'weak.period': 'Período',
+  'weak.period.today': 'Hoy',
+  'weak.period.all': 'Todo el tiempo',
+  'weak.ratings': 'Valoraciones',
+  'weak.failed': 'No se pudieron cargar las palabras.',
+  'weak.empty.today': 'Hoy no hay palabras valoradas por debajo de «Fácil».',
+  'weak.empty.all': 'No hay palabras cuya última valoración sea inferior a «Fácil».',
+  'weak.empty.filtered': 'No hay palabras con las valoraciones seleccionadas.',
 };

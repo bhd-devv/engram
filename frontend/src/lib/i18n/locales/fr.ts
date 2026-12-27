@@ -2079,4 +2079,16 @@ export const fr: LocaleCatalog = {
   'deck.quiz.typed.override': 'Ma réponse est correcte',
   'review.previous_card': 'Carte précédente',
   'review.next_card': 'Carte suivante',
+  // ---- Weak words ----
+  'weak.title': 'Mots fragiles',
+  'weak.hint.today': 'Mots notés au moins une fois en dessous de « Facile » aujourd’hui. La consultation ne change rien.',
+  'weak.hint.all': 'Mots dont la dernière note est en dessous de « Facile ». La consultation ne change rien.',
+  'weak.period': 'Période',
+  'weak.period.today': 'Aujourd’hui',
+  'weak.period.all': 'Depuis le début',
+  'weak.ratings': 'Notes',
+  'weak.failed': 'Impossible de charger les mots.',
+  'weak.empty.today': 'Aucun mot noté en dessous de « Facile » aujourd’hui.',
+  'weak.empty.all': 'Aucun mot dont la dernière note est en dessous de « Facile ».',
+  'weak.empty.filtered': 'Aucun mot avec les notes sélectionnées.',
 };

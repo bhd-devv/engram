@@ -2079,4 +2079,16 @@ export const de: LocaleCatalog = {
   'deck.quiz.typed.override': 'Meine Antwort ist richtig',
   'review.previous_card': 'Vorherige Karte',
   'review.next_card': 'Nächste Karte',
+  // ---- Weak words ----
+  'weak.title': 'Schwache Wörter',
+  'weak.hint.today': 'Wörter, die du heute mindestens einmal schlechter als „Einfach“ bewertet hast. Das Ansehen ändert nichts.',
+  'weak.hint.all': 'Wörter, deren letzte Bewertung schlechter als „Einfach“ ist. Das Ansehen ändert nichts.',
+  'weak.period': 'Zeitraum',
+  'weak.period.today': 'Heute',
+  'weak.period.all': 'Gesamt',
+  'weak.ratings': 'Bewertungen',
+  'weak.failed': 'Die Wörter konnten nicht geladen werden.',
+  'weak.empty.today': 'Heute keine Wörter schlechter als „Einfach“ bewertet.',
+  'weak.empty.all': 'Keine Wörter mit einer letzten Bewertung schlechter als „Einfach“.',
+  'weak.empty.filtered': 'Keine Wörter mit den gewählten Bewertungen.',
 };

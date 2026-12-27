@@ -176,6 +176,11 @@ table lists the internal packages; the `frontend` package `internal/web` embeds 
   which the word is replaced by a blank. Both need the reader role and write nothing: the page
   scores the answers itself and lets the learner overrule a typed verdict, so neither a guess nor
   an overruled answer moves the review schedule.
+- **Weak words.** `/weak-words` (every visible deck) and `/decks/:id/weak-words` (one deck, reader role) list the
+  words the caller rated below Easy (`internal/web/weak_words.go`). `GET /api/v1/weak-words` and
+  `GET /api/v1/decks/:id/weak-words` take `period`, repeated `rating` values and `page`. With `period=today` a word
+  carries its lowest rating of the current review day; with `period=all` it carries the last rating of its card, so an
+  Easy removes it. The endpoints read `reviews` and write nothing.
 - **Note write and review.** `NoteStore.Save` resolves the note type (deck and note type id),
   rejects a field name the config does not declare and names it, converts the payload values to
   HTML keyed by field id, normalises `/media/<sha256>` and `[sound:<sha256>]` into deck media

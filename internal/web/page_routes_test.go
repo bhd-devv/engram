@@ -49,7 +49,7 @@ func assertRedirectsToLogin(t *testing.T, rec *httptest.ResponseRecorder, what s
 
 // TestSessionPageRoutesServeShell covers the page paths that only require a signed-in session.
 func TestSessionPageRoutesServeShell(t *testing.T) {
-	for _, path := range []string{"/decks", "/review", "/settings", "/settings/security", "/settings/email", "/settings/keys"} {
+	for _, path := range []string{"/decks", "/review", "/weak-words", "/settings", "/settings/security", "/settings/email", "/settings/keys"} {
 		t.Run(path, func(t *testing.T) {
 			srv, _, _, cookies, _ := newNotesServer(t)
 			assertShell(t, getWithCookies(t, srv, path, cookies))
@@ -85,6 +85,7 @@ func TestDeckScopedPageRoutesEnforceRole(t *testing.T) {
 		{"deck sharing", func(d, _ string) string { return "/decks/" + d + "/sharing" }, "reader"},
 		{"deck preview", func(d, _ string) string { return "/decks/" + d + "/preview" }, "none"},
 		{"deck quiz", func(d, _ string) string { return "/decks/" + d + "/quiz" }, "none"},
+		{"deck weak words", func(d, _ string) string { return "/decks/" + d + "/weak-words" }, "none"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

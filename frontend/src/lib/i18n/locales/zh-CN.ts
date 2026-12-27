@@ -2077,4 +2077,16 @@ export const zhCN: LocaleCatalog = {
   'deck.quiz.typed.override': '我的答案是对的',
   'review.previous_card': '上一张卡片',
   'review.next_card': '下一张卡片',
+  // ---- Weak words ----
+  'weak.title': '薄弱单词',
+  'weak.hint.today': '今天至少有一次评分低于“简单”的单词。查看不会改变任何内容。',
+  'weak.hint.all': '最近一次评分低于“简单”的单词。查看不会改变任何内容。',
+  'weak.period': '时间范围',
+  'weak.period.today': '今天',
+  'weak.period.all': '全部时间',
+  'weak.ratings': '评分',
+  'weak.failed': '无法加载单词。',
+  'weak.empty.today': '今天没有评分低于“简单”的单词。',
+  'weak.empty.all': '没有最近一次评分低于“简单”的单词。',
+  'weak.empty.filtered': '没有符合所选评分的单词。',
 };

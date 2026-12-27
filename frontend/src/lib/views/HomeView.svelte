@@ -13,7 +13,7 @@
   import DeckProgressBar from '../components/DeckProgressBar.svelte';
   import { listClasses } from '../components/ui/variants';
   import { cn } from '../components/ui/utils';
-  import { ArrowRight, CalendarClock, CheckCheck, CircleCheck, CirclePause, Layers, Play, RefreshCw, Target } from '@lucide/svelte';
+  import { ArrowRight, BookOpenCheck, CalendarClock, CheckCheck, CircleCheck, CirclePause, Layers, Play, RefreshCw, Target } from '@lucide/svelte';
   import EmptyState from '../components/ui/EmptyState.svelte';
 
   interface Props {
@@ -113,6 +113,10 @@
     <div data-testid="home-data">
       <PageHeader title={$t('home.title')}>
         {#snippet actions()}
+          <Button href="/weak-words" testId="home-weak-words" variant="outline" size="lg">
+            <BookOpenCheck class="size-4" aria-hidden="true" />
+            <span>{$t('weak.title')}</span>
+          </Button>
           {#if summary && summary.due + summary.new_available > 0}
             <Button href="/review" testId="home-start-review" variant="primary" size="lg">
               <Play class="size-4" aria-hidden="true" />

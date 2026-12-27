@@ -2079,4 +2079,16 @@ export const ko: LocaleCatalog = {
   'deck.quiz.typed.override': '내 답이 맞습니다',
   'review.previous_card': '이전 카드',
   'review.next_card': '다음 카드',
+  // ---- Weak words ----
+  'weak.title': '약한 단어',
+  'weak.hint.today': '오늘 한 번이라도 ‘쉬움’보다 낮게 평가한 단어입니다. 보기만 해서는 아무것도 바뀌지 않습니다.',
+  'weak.hint.all': '마지막 평가가 ‘쉬움’보다 낮은 단어입니다. 보기만 해서는 아무것도 바뀌지 않습니다.',
+  'weak.period': '기간',
+  'weak.period.today': '오늘',
+  'weak.period.all': '전체 기간',
+  'weak.ratings': '평가',
+  'weak.failed': '단어를 불러오지 못했습니다.',
+  'weak.empty.today': '오늘 ‘쉬움’보다 낮게 평가한 단어가 없습니다.',
+  'weak.empty.all': '마지막 평가가 ‘쉬움’보다 낮은 단어가 없습니다.',
+  'weak.empty.filtered': '선택한 평가의 단어가 없습니다.',
 };

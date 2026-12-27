@@ -2079,4 +2079,16 @@ export const ptBR: LocaleCatalog = {
   'deck.quiz.typed.override': 'Minha resposta está certa',
   'review.previous_card': 'Cartão anterior',
   'review.next_card': 'Próximo cartão',
+  // ---- Weak words ----
+  'weak.title': 'Palavras fracas',
+  'weak.hint.today': 'Palavras que você avaliou hoje ao menos uma vez abaixo de “Fácil”. Visualizar não altera nada.',
+  'weak.hint.all': 'Palavras cuja última avaliação está abaixo de “Fácil”. Visualizar não altera nada.',
+  'weak.period': 'Período',
+  'weak.period.today': 'Hoje',
+  'weak.period.all': 'Todo o período',
+  'weak.ratings': 'Avaliações',
+  'weak.failed': 'Não foi possível carregar as palavras.',
+  'weak.empty.today': 'Nenhuma palavra avaliada abaixo de “Fácil” hoje.',
+  'weak.empty.all': 'Nenhuma palavra com a última avaliação abaixo de “Fácil”.',
+  'weak.empty.filtered': 'Nenhuma palavra com as avaliações selecionadas.',
 };

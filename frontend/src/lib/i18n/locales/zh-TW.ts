@@ -2078,4 +2078,16 @@ export const zhTW: LocaleCatalog = {
   'deck.quiz.typed.override': '我的答案是對的',
   'review.previous_card': '上一張卡片',
   'review.next_card': '下一張卡片',
+  // ---- Weak words ----
+  'weak.title': '薄弱單字',
+  'weak.hint.today': '今天至少有一次評分低於「簡單」的單字。檢視不會改變任何內容。',
+  'weak.hint.all': '最近一次評分低於「簡單」的單字。檢視不會改變任何內容。',
+  'weak.period': '時間範圍',
+  'weak.period.today': '今天',
+  'weak.period.all': '全部時間',
+  'weak.ratings': '評分',
+  'weak.failed': '無法載入單字。',
+  'weak.empty.today': '今天沒有評分低於「簡單」的單字。',
+  'weak.empty.all': '沒有最近一次評分低於「簡單」的單字。',
+  'weak.empty.filtered': '沒有符合所選評分的單字。',
 };

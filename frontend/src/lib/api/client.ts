@@ -44,6 +44,8 @@ import {
   type DeckPreviewNoteStepResponse,
   type DeckQuizDirection,
   type DeckQuizInfo,
+  type WeakWordsPeriod,
+  type WeakWordsResponse,
   type DeckQuizQuestionsResponse,
   type DeckQuizScope,
   type ReviewUndoResponse,
@@ -1207,6 +1209,22 @@ export class ApiClient {
     return this.request<DeckPreviewNoteStepResponse>(
       `/api/v1/decks/${encodeURIComponent(deckId)}/preview/note-step?${params.toString()}`,
     );
+  }
+
+  /**
+   * List the words the caller rated below Easy (GET /api/v1/weak-words, or /api/v1/decks/:id/weak-words for one deck).
+   * It writes no progress.
+   */
+  async weakWords(input: {
+    deckId?: string;
+    period: WeakWordsPeriod;
+    ratings: number[];
+    page: number;
+  }): Promise<WeakWordsResponse> {
+    const params = new URLSearchParams({ period: input.period, page: String(input.page) });
+    for (const rating of input.ratings) params.append('rating', String(rating));
+    const scope = input.deckId ? `/decks/${encodeURIComponent(input.deckId)}` : '';
+    return this.request<WeakWordsResponse>(`/api/v1${scope}/weak-words?${params.toString()}`);
   }
 
   /** Whether a deck can be quizzed (GET /api/v1/decks/:id/quiz, reader role). */
