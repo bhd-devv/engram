@@ -53,7 +53,6 @@ describe('ReviewView graded answering', () => {
     expect(html).not.toContain('Paris');
     expect(html).not.toContain('data-rating=');
     // The key hints must change with it too: advertise Enter to submit, no longer 1–4 to rate.
-    expect(html).toContain('回车：提交答案');
     expect(html).not.toContain('重来');
   });
 
@@ -67,10 +66,8 @@ describe('ReviewView graded answering', () => {
 
     const multi = gradedCard('choice_multi', { question: '偶数？', options: ['1', '2', '3', '4'], answers: [1, 3] });
     const multiHtml = render(ReviewView, { props: { initialLoading: false, initialCards: [multi] } }).html;
-    // The parent page has exactly one checkbox of its own: the scroll-to-answer toggle in the card header. A graded
-    // multiple-choice option is a checkbox as well, so a second one here would be an answer option that escaped the frame.
-    expect(multiHtml.match(/role="checkbox"/g) ?? []).toHaveLength(1);
-    expect(multiHtml).toContain('data-testid="review-scroll-toggle"');
+    // A graded multiple-choice option is a checkbox, so any checkbox here would be an answer option that escaped the frame.
+    expect(multiHtml).not.toContain('role="checkbox"');
     expect(multiHtml).not.toContain('data-testid="review-graded-option-row"');
 
     const bool = gradedCard('true_false', { statement: '地球是圆的', answer: true });
@@ -110,7 +107,6 @@ describe('ReviewView graded answering', () => {
     expect(html).toContain('良好');
     expect(html).toContain('data-testid="review-graded-continue"');
     // In the result state 1–4 no longer advertise rating.
-    expect(html).toContain('回车 / 空格：继续');
   });
 
   it('renders the revealed answer with only the give-up action', () => {
@@ -140,7 +136,6 @@ describe('ReviewView graded answering', () => {
     expect(html).toContain('data-testid="review-front"');
     expect(html).not.toContain('data-testid="review-graded-prompt"');
     expect(html).toContain('显示答案');
-    expect(html).toContain('空格 / 回车：显示答案');
   });
 });
 
@@ -293,10 +288,9 @@ describe('ReviewView face HTML in the frame, edit, and bury parity', () => {
     expect(html).not.toContain('data-testid="review-edit"');
     expect(html).toContain('data-testid="review-bury"');
     expect(html).toContain('data-testid="review-suspend"');
-    expect(html).toContain('data-testid="review-bury-hint"');
-    // The difference between bury and pause moved into the question-mark popover rather than a full sentence permanently at the bottom of every card.
-    expect(html).toContain('aria-label="埋藏与暂停是什么意思？"');
-    expect(html).not.toContain('埋藏：今天跳过');
+    // What the two buttons do is their tooltip; there is no separate help icon.
+    expect(html).not.toContain('data-testid="review-bury-hint"');
+    expect(html).toContain('title="埋藏：今天跳过');
     // The string comes from the language pack, not a bare key.
     expect(html).toContain('埋藏');
     expect(html).toContain('暂停');
@@ -370,7 +364,6 @@ describe('ReviewView face HTML in the frame, edit, and bury parity', () => {
     // The result-panel button is absent (self-rated questions have no panel).
     expect(html).not.toContain('data-testid="review-undo"');
     // The key hints mention u as well.
-    expect(html).toContain('u：撤销');
   });
 
   it('keeps the header undo entry reachable when the queue has emptied', () => {

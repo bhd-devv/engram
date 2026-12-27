@@ -104,23 +104,6 @@ describe('ReviewView header key activation', () => {
     expectCardNotRevealed(target);
   });
 
-  it('leaves Space and Enter to the scroll-to-answer checkbox', async () => {
-    const target = await mountView();
-    const toggle = control(target, 'review-scroll-toggle');
-    const before = toggle.getAttribute('aria-checked');
-
-    press(toggle, ' ');
-    await flush();
-    expect(toggle.getAttribute('aria-checked')).not.toBe(before);
-    expectCardNotRevealed(target);
-
-    // Space is a checkbox's activation key; Enter leaves it unchanged but must still not reveal the card.
-    press(toggle, 'Enter');
-    await flush();
-    expect(toggle.getAttribute('aria-checked')).not.toBe(before);
-    expectCardNotRevealed(target);
-  });
-
   it('leaves Space and Enter to the header undo entry', async () => {
     const target = await mountView();
     control(target, 'review-reveal').click();

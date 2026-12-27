@@ -11,12 +11,11 @@
   import { reviewShortcut, reviewSwipe, type ReviewShortcut } from '../review-shortcuts';
   import CardFrame, { type CardFrameKey } from '../components/CardFrame.svelte';
   import { REVIEW_FRONT_CSS, REVIEW_BACK_CSS, REVIEW_ANSWER_CSS, faceStyle } from '../card-frame';
-  import { answerScrollTop, setAnswerScroll, storedAnswerScroll } from '../review-scroll';
+  import { answerScrollTop } from '../review-scroll';
 
   import Skeleton from '../components/ui/Skeleton.svelte';
   import Button from '../components/ui/Button.svelte';
   import Badge from '../components/ui/Badge.svelte';
-  import Checkbox from '../components/ui/Checkbox.svelte';
   import HelpTip from '../components/ui/HelpTip.svelte';
   import { ArrowLeft, Check, ChevronLeft, ChevronRight, CircleAlert, CircleCheckBig, CircleX, Eye, EyeOff, PartyPopper, Pause, Plus, RefreshCw, Undo2, X } from '@lucide/svelte';
   import { withReturn } from '../return-to';
@@ -128,9 +127,6 @@
   // svelte-ignore state_referenced_locally
   let gradedRevealed = $state(initialRevealedAnswerHTML !== '');
   let needAnswer = $state(false);
-  // The learner's own choice about the page jumping to the answer. It is read once at load: the toggle lives on the card
-  // header, so this instance is the only writer while the page is open.
-  let answerScrollEnabled = $state(storedAnswerScroll());
 
   // The render endpoint's card faces, one of the review page's HTML sinks. A null face means it has not been fetched yet,
   // in which case it falls back to plain text; the raw fields are never sent into the HTML sink as Markdown.
@@ -408,13 +404,9 @@
   /**
    * Brings a newly shown answer into view (see review-scroll.ts for the rule). `start` is the top of the answer area;
    * `anchorTop` is the viewport y of the face's `#answer` element, or null when the flow has no anchor to jump to.
-   *
-   * The learner can turn this off, in which case revealing the answer must leave the page where it is: a long question
-   * scrolled away makes the answer unreadable next to the question it belongs to. Starting a new card at the page top is
-   * a separate move and is never affected by this choice.
    */
   function scrollToAnswer(start: HTMLElement | null, anchorTop: number | null): void {
-    if (!answerScrollEnabled || !start) return;
+    if (!start) return;
     const top = answerScrollTop({
       anchorTop,
       startTop: start.getBoundingClientRect().top,
@@ -1077,16 +1069,14 @@
       <!-- The card's own actions share the status row, so they take no height from the card. A narrow screen shows their icons only. -->
       {#if current && !loading && !error && !feedback}
         <div class="flex items-center gap-1.5">
-          <Button variant="outline" size="sm" testId="review-bury" label={$t('review.bury')} title={$t('review.bury')} disabled={submitting} onclick={() => void bury()}>
+          <Button variant="outline" size="sm" testId="review-bury" label={$t('review.bury')} title={$t('review.bury_hint')} disabled={submitting} onclick={() => void bury()}>
             <EyeOff class="size-3.5" aria-hidden="true" />
             <span class="hidden sm:inline">{$t('review.bury')}</span>
           </Button>
-          <Button variant="outline" size="sm" testId="review-suspend" label={$t('review.suspend')} title={$t('review.suspend')} disabled={submitting} onclick={() => void suspend()}>
+          <Button variant="outline" size="sm" testId="review-suspend" label={$t('review.suspend')} title={$t('review.bury_hint')} disabled={submitting} onclick={() => void suspend()}>
             <Pause class="size-3.5" aria-hidden="true" />
             <span class="hidden sm:inline">{$t('review.suspend')}</span>
           </Button>
-          <!-- The difference between the two buttons goes into a popover: a whole sentence beside every card is too conspicuous, and one click the first time it is unclear is enough. -->
-          <HelpTip testId="review-bury-hint" label={$t('help.review.bury_label')} text={$t('review.bury_hint')} />
         </div>
       {/if}
       {#if scopeTags.length}
@@ -1505,23 +1495,6 @@
           </div>
         {/if}
       </article>
-    {/if}
-  </div>
-  <!-- The scroll preference is set once and rarely touched, so it sits below the card with the shortcuts. -->
-  <div class="mt-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
-    <p>
-      {feedback ? $t('review.shortcuts_result') : machineGraded ? (gradedRevealed ? $t('review.shortcuts_give_up') : $t('review.shortcuts_graded')) : revealed ? $t('review.shortcuts') : $t('review.shortcuts_reveal')}{lastUndo ? ` · ${$t('review.shortcuts_undo')}` : ''}
-    </p>
-    {#if current && !loading && !error}
-      <label class="flex items-center gap-2 cursor-pointer">
-        <Checkbox
-          bind:checked={answerScrollEnabled}
-          testId="review-scroll-toggle"
-          label={$t('review.scroll_to_answer')}
-          onCheckedChange={(next) => setAnswerScroll(next)}
-        />
-        <span>{$t('review.scroll_to_answer')}</span>
-      </label>
     {/if}
   </div>
 </Page>
