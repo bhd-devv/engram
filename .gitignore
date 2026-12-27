@@ -63,3 +63,6 @@ DESIGN.md
 
 # Go 本地构建缓存（不要放进仓库）
 .gocache/
+
+# Third-party vocabulary decks kept locally; never commit them (copyrighted content).
+/decks/
