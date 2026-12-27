@@ -1,3 +1,5 @@
+# Deployment for Coolify: it generates SERVICE_PASSWORD_POSTGRES, terminates HTTPS and routes the
+# domain to port 8080 of the engram service, so no host port is published here.
 services:
   db:
     # Debian build, not alpine: the alpine PostgreSQL image fails initdb with
@@ -6,7 +8,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: engram
-      POSTGRES_PASSWORD: engram
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
       POSTGRES_DB: engram
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U engram -d engram"]
@@ -17,23 +19,22 @@ services:
       - pg-data:/var/lib/postgresql
 
   engram:
-    image: nite07/engram:latest
+    # Built from this fork, which offers English and Russian only.
+    build: .
     restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
-    ports:
-      - "8080:8080"
     environment:
       DB_DRIVER: postgres
-      DB_DSN: "postgres://engram:engram@db:5432/engram?sslmode=disable"
+      DB_DSN: "postgres://engram:${SERVICE_PASSWORD_POSTGRES}@db:5432/engram?sslmode=disable"
       SESSION_SECRET: "${SESSION_SECRET:?run: openssl rand -base64 32}"
       ENCRYPTION_KEY: "${ENCRYPTION_KEY:?run: openssl rand -base64 32}"
-      # BASE_URL: "https://engram.example.com"
-      # Behind a reverse proxy, list the address the proxy connects from (for a proxy on the
-      # host this is usually this network's gateway, see `docker network inspect`).
+      # Public address, for example https://engram.example.com
+      BASE_URL: "${BASE_URL:?set the public https address}"
+      # Address the proxy connects from; the server logs the value to add when it is missing.
       # See "Reverse Proxy & HTTPS" in README.md.
-      # TRUSTED_PROXIES: "CHANGE_ME"
+      TRUSTED_PROXIES: "${TRUSTED_PROXIES:-}"
     volumes:
       - engram-media:/data/media
 
