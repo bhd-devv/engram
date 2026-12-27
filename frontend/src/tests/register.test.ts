@@ -106,11 +106,17 @@ describe('SPA register and setup client flows', () => {
   });
 
   it('exposes register/setup helpers that delegate to the singleton client', async () => {
-    vi.spyOn(apiClient, 'register').mockResolvedValueOnce({ created: true });
-    vi.spyOn(apiClient, 'setup').mockResolvedValueOnce({ created: true });
+    const registerCall = vi.spyOn(apiClient, 'register').mockResolvedValueOnce({ created: true });
+    const setupCall = vi.spyOn(apiClient, 'setup').mockResolvedValueOnce({ created: true });
     await expect(register({ username: 'a', email: 'a@example.com', password: 'Sup3rSecret!' })).resolves.toEqual({
       created: true,
     });
     await expect(setup({ username: 'root', password: 'Sup3rSecret!' })).resolves.toEqual({ created: true });
+
+    // Both send the browser's timezone, so the new account starts in it.
+    const timezone = new Intl.DateTimeFormat().resolvedOptions().timeZone;
+    expect(timezone).toBeTruthy();
+    expect(registerCall).toHaveBeenCalledWith(expect.objectContaining({ username: 'a', timezone }));
+    expect(setupCall).toHaveBeenCalledWith(expect.objectContaining({ username: 'root', timezone }));
   });
 });

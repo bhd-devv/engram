@@ -57,7 +57,7 @@ func newStatsServer(t *testing.T) (srv *Server, db *gorm.DB, ownerID uint64, coo
 	owner, err := accounts.CreateLocalUser(context.Background(), auth.CreateUserInput{
 		Username: "owner", Email: "owner@example.com", Password: "Sup3rSecret!", Role: store.RoleAdmin,
 		// Aligned with seedStatsFixture's review-day semantics (UTC, midnight cutoff), otherwise "today" drifts
-		// with the time of day under the default timezone Asia/Shanghai + 04:00 cutoff.
+		// with the time of day under the default timezone Europe/Kyiv + 04:00 cutoff.
 		Timezone: "UTC", DayCutoffHour: store.Ptr(0),
 	})
 	if err != nil {

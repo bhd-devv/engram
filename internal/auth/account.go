@@ -159,6 +159,23 @@ func AccountInputCode(username, email, password string) string {
 	return ""
 }
 
+// DefaultTimezone is the timezone of a new account whose creator sent no usable one.
+const DefaultTimezone = "Europe/Kyiv"
+
+// accountTimezone returns the IANA name a new account starts with. The registration and setup pages send the browser's
+// timezone; it only prefills a setting the user can change later, so an empty or unknown name selects DefaultTimezone
+// instead of failing the account creation. "Local" loads in Go but names the server's own zone, so it counts as unknown.
+func accountTimezone(name string) string {
+	name = strings.TrimSpace(name)
+	if name == "" || name == "Local" {
+		return DefaultTimezone
+	}
+	if _, err := time.LoadLocation(name); err != nil {
+		return DefaultTimezone
+	}
+	return name
+}
+
 // newUserFromInput normalizes the input into a user ready to persist; a nil passwordHash means no local password.
 // Defaults are centralized here so the two account-creation paths cannot drift (AGENTS.md §2.6: one behavior, one implementation).
 func newUserFromInput(in CreateUserInput, passwordHash *string, now time.Time) (*store.User, error) {
@@ -178,10 +195,7 @@ func newUserFromInput(in CreateUserInput, passwordHash *string, now time.Time) (
 	if locale == "" {
 		locale = "en"
 	}
-	tz := in.Timezone
-	if tz == "" {
-		tz = "Asia/Shanghai"
-	}
+	tz := accountTimezone(in.Timezone)
 	cutoff := in.DayCutoffHour
 	if cutoff != nil && (*cutoff < 0 || *cutoff > 23) {
 		return nil, errors.New("day cutoff hour must be between 0 and 23")

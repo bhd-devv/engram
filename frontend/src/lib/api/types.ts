@@ -1211,6 +1211,8 @@ export interface RegisterRequest {
   display_name?: string;
   password: string;
   invite?: string;
+  /** The browser's IANA timezone; when missing or unknown the server uses its default. */
+  timezone?: string;
 }
 
 /** POST /api/v1/auth/register response body; a successful registration establishes no session and the frontend then redirects to login. */
@@ -1227,6 +1229,8 @@ export interface SetupRequest {
   email?: string;
   display_name?: string;
   password: string;
+  /** The browser's IANA timezone; when missing or unknown the server uses its default. */
+  timezone?: string;
 }
 
 /** POST /api/v1/auth/setup response body; a successful bootstrap establishes no session. */

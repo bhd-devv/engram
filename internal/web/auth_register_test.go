@@ -465,3 +465,36 @@ func TestRegistrationInfoEndpointMatchesSubmitInBootstrapWindow(t *testing.T) {
 		t.Errorf("policy after the bootstrap window = %q, want %q", resp.Policy, auth.PolicyClosed)
 	}
 }
+
+// TestAccountCreationStoresBrowserTimezone asserts both self-service endpoints store the timezone the browser sent, and
+// that an unknown or missing one selects the default instead of rejecting the request.
+func TestAccountCreationStoresBrowserTimezone(t *testing.T) {
+	cases := []struct{ name, timezone, want string }{
+		{"browser timezone", "Europe/Warsaw", "Europe/Warsaw"},
+		{"unknown timezone", "No/Such_Zone", auth.DefaultTimezone},
+		{"missing timezone", "", auth.DefaultTimezone},
+	}
+	for _, endpoint := range []string{"register", "setup"} {
+		for _, tc := range cases {
+			t.Run(endpoint+"/"+tc.name, func(t *testing.T) {
+				srv, db := newAuthServer(t)
+				cookie, headers := preSessionPair(t, srv, "/"+endpoint)
+				body := map[string]string{"username": "learner", "email": "learner@example.com", "password": "Sup3rSecret!"}
+				if tc.timezone != "" {
+					body["timezone"] = tc.timezone
+				}
+				rec := postJSON(srv, "/api/v1/auth/"+endpoint, body, []*http.Cookie{cookie}, headers)
+				if rec.Code != http.StatusOK {
+					t.Fatalf("%s status = %d, want 200 (body %s)", endpoint, rec.Code, snippet(rec.Body.String()))
+				}
+				u, err := store.NewUserStore(db).ByUsername(context.Background(), "learner")
+				if err != nil {
+					t.Fatalf("load the created user: %v", err)
+				}
+				if u.Timezone != tc.want {
+					t.Errorf("timezone = %q, want %q", u.Timezone, tc.want)
+				}
+			})
+		}
+	}
+}

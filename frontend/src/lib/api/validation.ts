@@ -12,6 +12,7 @@ export const COMMON_TIMEZONES = [
   'Asia/Tokyo',
   'Asia/Seoul',
   'Asia/Singapore',
+  'Europe/Kyiv',
   'Europe/London',
   'Europe/Paris',
   'Europe/Berlin',

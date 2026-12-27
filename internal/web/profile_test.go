@@ -168,7 +168,7 @@ func TestProfileAuthorizationAndValidation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if stored.DisplayName != "owner" || stored.Locale != "en" || stored.Timezone != "Asia/Shanghai" {
+	if stored.DisplayName != "owner" || stored.Locale != "en" || stored.Timezone != auth.DefaultTimezone {
 		t.Errorf("invalid request modified stored profile: %+v", stored)
 	}
 	if count, err := store.NewAuditStore(db).CountByAction(context.Background(), store.ActionUserProfileUpdate); err != nil || count != 0 {

@@ -262,6 +262,8 @@ type apiRegisterRequest struct {
 	DisplayName string `json:"display_name"`
 	Password    string `json:"password"`
 	Invite      string `json:"invite"`
+	// Timezone is the browser's IANA timezone; empty or unknown selects auth.DefaultTimezone.
+	Timezone string `json:"timezone"`
 }
 
 // apiSetupRequest is the request body for POST /api/v1/auth/setup.
@@ -271,6 +273,8 @@ type apiSetupRequest struct {
 	Email       string `json:"email"`
 	DisplayName string `json:"display_name"`
 	Password    string `json:"password"`
+	// Timezone is the browser's IANA timezone; empty or unknown selects auth.DefaultTimezone.
+	Timezone string `json:"timezone"`
 }
 
 // apiRegister is the SPA self-registration endpoint (POST /api/v1/auth/register).
@@ -292,7 +296,7 @@ func (s *Server) apiRegister(c *gin.Context) {
 		strings.TrimSpace(req.DisplayName),
 		req.Password,
 		strings.TrimSpace(req.Invite),
-		s.requestLocale(c))
+		s.requestLocale(c), req.Timezone)
 	if outcome.Code != "" {
 		s.writeRegistrationError(c, outcome)
 		return
@@ -324,7 +328,7 @@ func (s *Server) apiSetup(c *gin.Context) {
 	}
 	outcome := s.attemptSetup(ctx,
 		strings.TrimSpace(req.Username), email,
-		strings.TrimSpace(req.DisplayName), req.Password, s.requestLocale(c))
+		strings.TrimSpace(req.DisplayName), req.Password, s.requestLocale(c), req.Timezone)
 	if outcome.Status == http.StatusNotFound {
 		// An admin already exists is detected inside the gate: same response as the one-time gate at the entry point.
 		c.AbortWithStatus(http.StatusNotFound)

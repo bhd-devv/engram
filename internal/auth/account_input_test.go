@@ -90,3 +90,26 @@ func TestCreateUserNormalisesAndValidatesEmail(t *testing.T) {
 		t.Errorf("NormalizeEmail = %q, want bob@example.com", got)
 	}
 }
+
+// TestAccountTimezone covers the timezone a new account starts with: the browser's name when it is a known one,
+// DefaultTimezone otherwise.
+func TestAccountTimezone(t *testing.T) {
+	cases := []struct{ in, want string }{
+		{"Europe/Warsaw", "Europe/Warsaw"},
+		{" America/New_York ", "America/New_York"},
+		{"UTC", "UTC"},
+		{"Europe/Kiev", "Europe/Kiev"},
+		{"", DefaultTimezone},
+		{"No/Such_Zone", DefaultTimezone},
+		{"../etc/passwd", DefaultTimezone},
+		{"Local", DefaultTimezone},
+	}
+	for _, tc := range cases {
+		if got := accountTimezone(tc.in); got != tc.want {
+			t.Errorf("accountTimezone(%q) = %q, want %q", tc.in, got, tc.want)
+		}
+	}
+	if DefaultTimezone != "Europe/Kyiv" {
+		t.Errorf("DefaultTimezone = %q, want Europe/Kyiv", DefaultTimezone)
+	}
+}

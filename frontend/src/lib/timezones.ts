@@ -19,6 +19,15 @@ function browserTimeZones(): string[] {
   }
 }
 
+/** The timezone the browser runs in, or undefined when it does not say; a new account starts with it. */
+export function browserTimeZone(): string | undefined {
+  try {
+    return new Intl.DateTimeFormat().resolvedOptions().timeZone || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Build the timezone candidates: UTC and the common timezones pinned to the top (in common order), the rest after them in alphabetical order.
  *

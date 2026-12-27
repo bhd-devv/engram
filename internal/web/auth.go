@@ -108,7 +108,7 @@ func registrationDenialCode(err error) string {
 // so policy, rate limiting, audit and transaction semantics have only one implementation.
 //
 // It writes no response and sends no mail: the caller maps the response shape from the outcome.
-func (s *Server) attemptRegistration(ctx context.Context, clientIP, username, email, displayName, password, inviteToken, locale string) registrationOutcome {
+func (s *Server) attemptRegistration(ctx context.Context, clientIP, username, email, displayName, password, inviteToken, locale, timezone string) registrationOutcome {
 	// Anonymous entry rate limiting: shares the same IP + target mailbox
 	// two-dimension fixed-window count with /api/v1/auth/forgot-password (5 each / 15 minutes), rejected as soon as either exceeds. Placed before form validation and any DB action:
 	// a rejected request creates no account, writes no audit row and sends no verification mail.
@@ -165,6 +165,7 @@ func (s *Server) attemptRegistration(ctx context.Context, clientIP, username, em
 		Password:    password,
 		Role:        role,
 		Locale:      locale,
+		Timezone:    timezone,
 	}
 
 	var u *store.User
@@ -215,7 +216,7 @@ func (s *Server) attemptRegistration(ctx context.Context, clientIP, username, em
 
 // attemptSetup performs first-admin bootstrap account creation and audit. The SPA JSON interface (apiSetup) is the only transport,
 // and the one-time admin gate (CountActiveAdmins==0) is checked by the caller at the entry point. Bootstrap does not send an email verification mail.
-func (s *Server) attemptSetup(ctx context.Context, username, email, displayName, password, locale string) registrationOutcome {
+func (s *Server) attemptSetup(ctx context.Context, username, email, displayName, password, locale, timezone string) registrationOutcome {
 	if code := auth.AccountInputCode(username, email, password); code != "" {
 		return registrationOutcome{Status: http.StatusBadRequest, Code: code}
 	}
@@ -226,6 +227,7 @@ func (s *Server) attemptSetup(ctx context.Context, username, email, displayName,
 		Password:    password,
 		Role:        store.RoleAdmin,
 		Locale:      locale,
+		Timezone:    timezone,
 	})
 	if errors.Is(err, store.ErrAdminExists) {
 		// After the reachability check at the entry point, another request completed the bootstrap first: handle it the same as "an admin already exists".

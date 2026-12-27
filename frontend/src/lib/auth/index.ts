@@ -13,6 +13,7 @@ import type {
   SetupResponse,
 } from '../api';
 import { setLocale, isSupportedLocale } from '../i18n';
+import { browserTimeZone } from '../timezones';
 
 export interface AuthState {
   initialized: boolean;
@@ -207,12 +208,12 @@ export function markPasswordSet(): void {
  * the caller redirects to the login page. The CSRF token is filled in automatically by apiClient when needed.
  */
 export async function register(input: RegisterRequest): Promise<RegisterResponse> {
-  return apiClient.register(input);
+  return apiClient.register({ timezone: browserTimeZone(), ...input });
 }
 
 /**
  * SPA first-admin bootstrap: likewise establishes no session and redirects to the login page on success.
  */
 export async function setup(input: SetupRequest): Promise<SetupResponse> {
-  return apiClient.setup(input);
+  return apiClient.setup({ timezone: browserTimeZone(), ...input });
 }
