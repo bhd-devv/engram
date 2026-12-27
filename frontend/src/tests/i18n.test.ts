@@ -5,6 +5,7 @@ import {
   setLocale,
   localeStore,
   getLocale,
+  OFFERED_LOCALES,
 } from '../lib/i18n';
 
 describe('i18n language resolution and formatting', () => {
@@ -40,9 +41,9 @@ describe('i18n language resolution and formatting', () => {
       resolveLocale({
         urlParam: null,
         userSetting: null,
-        navigatorLang: 'zh-TW',
+        navigatorLang: 'ru-RU',
       })
-    ).toBe('zh-TW');
+    ).toBe('ru');
 
     // A browser language no catalog covers is answered in the fallback language, not the site default
     expect(
@@ -53,31 +54,26 @@ describe('i18n language resolution and formatting', () => {
       })
     ).toBe('en');
 
-    // No stated preference at all — fall back to the site default (zh-CN)
-    expect(resolveLocale({ urlParam: null, userSetting: null, navigatorLang: null })).toBe('zh-CN');
+    // No stated preference at all — fall back to the site default (en)
+    expect(resolveLocale({ urlParam: null, userSetting: null, navigatorLang: null })).toBe('en');
   });
 
-  it('maps regional and script variants onto the shipped catalogs', () => {
+  it('offers English and Russian only', () => {
+    expect([...OFFERED_LOCALES]).toEqual(['en', 'ru']);
+
     const resolved = (navigatorLang: string) =>
       resolveLocale({ urlParam: null, userSetting: null, navigatorLang });
 
-    // Traditional Chinese: script and the Taiwan, Hong Kong and Macau regions select zh-TW.
-    expect(resolved('zh-Hant')).toBe('zh-TW');
-    expect(resolved('zh-HK')).toBe('zh-TW');
-    expect(resolved('zh-MO')).toBe('zh-TW');
-    // Simplified Chinese and a bare base select zh-CN.
-    expect(resolved('zh-Hans')).toBe('zh-CN');
-    expect(resolved('zh-SG')).toBe('zh-CN');
-    expect(resolved('zh')).toBe('zh-CN');
-    // Portuguese always lands on the one Portuguese catalog shipped.
-    expect(resolved('pt-PT')).toBe('pt-BR');
-    // Any other region of a shipped language keeps that language.
-    expect(resolved('fr-CA')).toBe('fr');
-    expect(resolved('de-AT')).toBe('de');
-    expect(resolved('es-419')).toBe('es');
-    expect(resolved('ja-JP')).toBe('ja');
-    expect(resolved('ko-KR')).toBe('ko');
+    // Any region of an offered language keeps that language.
+    expect(resolved('en-GB')).toBe('en');
     expect(resolved('ru-RU')).toBe('ru');
+    // A language that is shipped but not offered, or not shipped at all, is answered in English.
+    for (const lang of ['zh-CN', 'zh-Hant', 'pt-PT', 'fr-CA', 'de-AT', 'es-419', 'ja-JP', 'ko-KR', 'uk-UA']) {
+      expect(resolved(lang)).toBe('en');
+    }
+    // It is skipped in the URL and in the account setting too, so the next source decides.
+    expect(resolveLocale({ urlParam: 'zh-CN', userSetting: 'ru', navigatorLang: 'en-US' })).toBe('ru');
+    expect(resolveLocale({ urlParam: null, userSetting: 'de', navigatorLang: 'ru-RU' })).toBe('ru');
   });
 
   it('formats messages with parameter interpolation and fallback', () => {

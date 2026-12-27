@@ -85,27 +85,27 @@ func TestAdminMailTemplatesShipTheBuiltinDefaults(t *testing.T) {
 		}
 	}
 	// The two locales must be two different texts (otherwise it amounts to no localization at all).
-	zh, okZH := byKey["password_reset|zh-CN"]
+	ru, okRU := byKey["password_reset|ru"]
 	en, okEN := byKey["password_reset|en"]
-	if okZH && okEN && zh.BodyMD == en.BodyMD {
-		t.Errorf("zh-CN and en defaults are identical:\n%s", zh.BodyMD)
+	if okRU && okEN && ru.BodyMD == en.BodyMD {
+		t.Errorf("ru and en defaults are identical:\n%s", ru.BodyMD)
 	}
 	// After customizing one, the default must still be in the response and byte-identical to before saving — that is what the "restore default" button uses to get back to the original.
 	body := `{"subject":"自定义主题","body_md":"点这里重置：{{url}}"}`
 	if rec := jsonRequest(t, srv, http.MethodPut,
-		"/api/v1/admin/mail-templates/"+string(mail.TypePasswordReset)+"/zh-CN", body, cookies, csrf); rec.Code != http.StatusOK {
+		"/api/v1/admin/mail-templates/"+string(mail.TypePasswordReset)+"/ru", body, cookies, csrf); rec.Code != http.StatusOK {
 		t.Fatalf("PUT = %d, want 200 (body %s)", rec.Code, snippet(rec.Body.String()))
 	}
 	after := decodeMailTemplates(t, getJSON(t, srv, "/api/v1/admin/mail-templates", cookies, nil).Body.Bytes())
 	var again mailTemplateDefault
 	for _, d := range after.Defaults {
-		if d.Type == "password_reset" && d.Locale == "zh-CN" {
+		if d.Type == "password_reset" && d.Locale == "ru" {
 			again = d
 		}
 	}
-	if again.BodyMD != zh.BodyMD || again.Subject != zh.Subject {
+	if again.BodyMD != ru.BodyMD || again.Subject != ru.Subject {
 		t.Errorf("default changed after saving a custom template:\n before = %q / %q\n after  = %q / %q",
-			zh.Subject, zh.BodyMD, again.Subject, again.BodyMD)
+			ru.Subject, ru.BodyMD, again.Subject, again.BodyMD)
 	}
 }
 

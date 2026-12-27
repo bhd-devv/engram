@@ -31,13 +31,15 @@ func TestPickResolutionOrder(t *testing.T) {
 		accept    string
 		want      string
 	}{
-		{"user setting beats accept-language", "", "en", "zh-CN,zh;q=0.9", "en"},
-		{"user setting beats accept-language reversed", "", "zh-CN", "en-US,en;q=0.9", "zh-CN"},
-		{"explicit request beats user setting", "en", "zh-CN", "zh-CN", "en"},
+		{"user setting beats accept-language", "", "en", "ru-RU,ru;q=0.9", "en"},
+		{"user setting beats accept-language reversed", "", "ru", "en-US,en;q=0.9", "ru"},
+		{"explicit request beats user setting", "en", "ru", "ru", "en"},
 		{"unsupported user setting falls through to header", "", "it", "en-GB,en;q=0.9", "en"},
 		{"header region maps to base language", "", "", "en-US,en;q=0.9", "en"},
-		{"header order decides between two supported languages", "", "", "it-IT,en;q=0.9,zh;q=0.1", "en"},
-		{"header quality decides between two supported languages", "", "", "en;q=0.2,zh-CN;q=0.9", "zh-CN"},
+		{"header order decides between two supported languages", "", "", "it-IT,en;q=0.9,ru;q=0.1", "en"},
+		{"header quality decides between two supported languages", "", "", "en;q=0.2,ru-RU;q=0.9", "ru"},
+		{"shipped but not offered language is skipped", "zh-CN", "ru", "en-US", "ru"},
+		{"shipped but not offered browser language falls back to english", "", "", "zh-CN,zh;q=0.9", FallbackLocaleCode},
 		{"unsupported browser language falls back to english", "", "", "it-IT,pl;q=0.8", FallbackLocaleCode},
 		{"unsupported user setting and header fall back to english", "", "it", "pl-PL", FallbackLocaleCode},
 		{"unsupported explicit request alone falls back to default", "it", "", "", DefaultLocaleCode},
@@ -118,9 +120,9 @@ func TestLocalizeTranslatesAndFallsBackToID(t *testing.T) {
 	if got, want := en.T("cardtype.basic"), "Basic"; got != want {
 		t.Errorf("en cardtype.basic = %q, want %q", got, want)
 	}
-	zh := tr.Localizer(tr.Pick("", "zh-CN", ""))
-	if got, want := zh.T("cardtype.basic"), "问答"; got != want {
-		t.Errorf("zh-CN cardtype.basic = %q, want %q", got, want)
+	ru := tr.Localizer(tr.Pick("", "ru", ""))
+	if got, want := ru.T("cardtype.basic"), catalogKeys(t, "locales/ru.yaml")["cardtype.basic"]; got != want || got == "Basic" {
+		t.Errorf("ru cardtype.basic = %q, want %q", got, want)
 	}
 	// A missing key falls back to the key itself, so the problem is visible on the page rather than
 	// disappearing into thin air.
@@ -134,22 +136,11 @@ func TestLocalizerMapsTagToSupportedCode(t *testing.T) {
 	cases := map[string]string{
 		"en-US":   "en",
 		"en":      "en",
-		"zh":      "zh-CN",
-		"zh-CN":   "zh-CN",
-		"zh-SG":   "zh-CN",
-		"zh-Hans": "zh-CN",
-		"zh-TW":   "zh-TW",
-		"zh-HK":   "zh-TW",
-		"zh-MO":   "zh-TW",
-		"zh-Hant": "zh-TW",
-		"pt-PT":   "pt-BR",
-		"pt-BR":   "pt-BR",
-		"es-419":  "es",
-		"fr-CA":   "fr",
-		"de-AT":   "de",
-		"ja-JP":   "ja",
-		"ko-KR":   "ko",
+		"ru":      "ru",
 		"ru-RU":   "ru",
+		"zh-CN":   DefaultLocaleCode,
+		"zh-Hant": DefaultLocaleCode,
+		"pt-BR":   DefaultLocaleCode,
 		"it":      DefaultLocaleCode,
 		// language.Parse("und") infers English as the default language, so an unspecified tag resolves to en.
 		"und": "en",
@@ -179,7 +170,7 @@ func TestLocalizerContextRoundTrip(t *testing.T) {
 
 func TestSupportedCodesAreOrderedAndComplete(t *testing.T) {
 	tr := newTestTranslator(t)
-	want := []string{"zh-CN", "zh-TW", "en", "ja", "ko", "es", "fr", "de", "pt-BR", "ru"}
+	want := []string{"en", "ru"}
 	got := tr.SupportedCodes()
 	if len(got) != len(want) {
 		t.Fatalf("SupportedCodes() = %v, want %v", got, want)
@@ -191,22 +182,17 @@ func TestSupportedCodesAreOrderedAndComplete(t *testing.T) {
 	}
 }
 
-// TestPickRegionalVariants covers the one case where a supported language ships two catalogs: the
-// script and region of the tag decide between zh-CN and zh-TW, and Portuguese always resolves to the
-// single shipped pt-BR catalog.
+// TestPickRegionalVariants covers regions of the offered languages, and the languages whose catalog stays in the
+// repository but is not offered: those resolve to the site default.
 func TestPickRegionalVariants(t *testing.T) {
 	tr := newTestTranslator(t)
 	cases := []struct{ name, requested, want string }{
-		{"taiwan region", "zh-TW", "zh-TW"},
-		{"hong kong region", "zh-HK", "zh-TW"},
-		{"macau region", "zh-MO", "zh-TW"},
-		{"traditional script", "zh-Hant", "zh-TW"},
-		{"traditional script with region", "zh-Hant-HK", "zh-TW"},
-		{"simplified script", "zh-Hans", "zh-CN"},
-		{"singapore region", "zh-SG", "zh-CN"},
-		{"bare chinese base", "zh", "zh-CN"},
-		{"portugal falls to the brazilian catalog", "pt-PT", "pt-BR"},
-		{"latin american spanish falls to spanish", "es-419", "es"},
+		{"british english", "en-GB", "en"},
+		{"russian region", "ru-RU", "ru"},
+		{"simplified chinese is not offered", "zh-CN", DefaultLocaleCode},
+		{"traditional chinese is not offered", "zh-Hant-HK", DefaultLocaleCode},
+		{"portuguese is not offered", "pt-PT", DefaultLocaleCode},
+		{"spanish is not offered", "es-419", DefaultLocaleCode},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

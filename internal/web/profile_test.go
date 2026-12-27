@@ -48,7 +48,7 @@ func TestProfilePersistence(t *testing.T) {
 	if err != nil {
 		t.Fatalf("load owner: %v", err)
 	}
-	if before.ID != owner.PublicID || before.Locale != "zh-CN" {
+	if before.ID != owner.PublicID || before.Locale != "en" {
 		t.Fatalf("unexpected initial profile: %+v", before)
 	}
 
@@ -92,12 +92,12 @@ func TestProfilePersistence(t *testing.T) {
 		t.Fatalf("profile audit rows = (%d, %v), want 1", count, err)
 	}
 
-	locale = patchProfile(t, srv, "/api/v1/settings/locale", localeRequest{Locale: "zh-CN"}, cookies, csrf, "")
+	locale = patchProfile(t, srv, "/api/v1/settings/locale", localeRequest{Locale: "ru"}, cookies, csrf, "")
 	if locale.Code != http.StatusOK {
 		t.Fatalf("PATCH locale = %d, want 200: %s", locale.Code, locale.Body.String())
 	}
 	stored, err = store.NewUserStore(db).ByID(context.Background(), userID)
-	if err != nil || stored.Locale != "zh-CN" {
+	if err != nil || stored.Locale != "ru" {
 		t.Fatalf("locale update persisted as %q, err=%v", stored.Locale, err)
 	}
 	if count, err := store.NewAuditStore(db).CountByAction(context.Background(), store.ActionUserProfileUpdate); err != nil || count != 2 {
@@ -149,6 +149,7 @@ func TestProfileAuthorizationAndValidation(t *testing.T) {
 	}{
 		{"empty display name", profileRequest{DisplayName: "  ", Locale: "en", Timezone: "UTC"}},
 		{"unsupported locale", profileRequest{DisplayName: "Name", Locale: "it", Timezone: "UTC"}},
+		{"shipped but not offered locale", profileRequest{DisplayName: "Name", Locale: "zh-CN", Timezone: "UTC"}},
 		{"invalid timezone", profileRequest{DisplayName: "Name", Locale: "en", Timezone: "No/Such_Zone"}},
 		{"cutoff above range", profileRequest{DisplayName: "Name", Locale: "en", Timezone: "UTC", DayCutoffHour: &badCutoff}},
 	}
@@ -167,7 +168,7 @@ func TestProfileAuthorizationAndValidation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if stored.DisplayName != "owner" || stored.Locale != "zh-CN" || stored.Timezone != "Asia/Shanghai" {
+	if stored.DisplayName != "owner" || stored.Locale != "en" || stored.Timezone != "Asia/Shanghai" {
 		t.Errorf("invalid request modified stored profile: %+v", stored)
 	}
 	if count, err := store.NewAuditStore(db).CountByAction(context.Background(), store.ActionUserProfileUpdate); err != nil || count != 0 {

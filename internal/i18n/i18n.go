@@ -28,16 +28,18 @@ const localesDir = "locales"
 
 // DefaultLocaleCode is the site default language; it is used when the request states no language preference at all,
 // and as the last resort when even the fallback language is not shipped.
-const DefaultLocaleCode = "zh-CN"
+const DefaultLocaleCode = "en"
 
 // FallbackLocaleCode is the language answered when the request states a language preference that no shipped catalog
 // covers, for example "Accept-Language: it-IT". A visitor who named a language we cannot serve is better served by the
 // most widely understood catalog than by the site default, which exists for visitors who state no preference.
 const FallbackLocaleCode = "en"
 
-// supportedCodes lists the shipped languages; the order is the display order of the "language switcher".
-// Adding a language = add locales/<code>.yaml and append the code here.
-var supportedCodes = []string{"zh-CN", "zh-TW", "en", "ja", "ko", "es", "fr", "de", "pt-BR", "ru"}
+// supportedCodes lists the languages this deployment offers; the order is the display order of the "language switcher".
+// Adding a language = add locales/<code>.yaml and append the code here. The other catalogs stay in locales/ unused, so
+// merging a new upstream release does not conflict in them. Keep this list in step with OFFERED_LOCALES in
+// frontend/src/lib/i18n/types.ts.
+var supportedCodes = []string{"en", "ru"}
 
 // Translator holds the loaded language packs and the matching information for supported languages.
 type Translator struct {

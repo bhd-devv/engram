@@ -15,7 +15,7 @@ func patchProfileCutoff(t *testing.T, srv *Server, cookies []*http.Cookie, csrf 
 	t.Helper()
 	raw, err := json.Marshal(map[string]any{
 		"display_name":    "Owner",
-		"locale":          "zh-CN",
+		"locale":          "ru",
 		"timezone":        "UTC",
 		"day_cutoff_hour": hour,
 	})

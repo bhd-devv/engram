@@ -21,7 +21,7 @@ func TestMetadataTemplateErrorLocalized(t *testing.T) {
 	for _, tc := range []struct {
 		tag  language.Tag
 		want string
-	}{{language.English, "Templates"}, {language.SimplifiedChinese, "模板"}} {
+	}{{language.English, "Templates"}, {language.Russian, "Шаблоны"}} {
 		ctx := i18n.WithLocalizer(context.Background(), translator.Localizer(tc.tag))
 		var service *ServiceError
 		err := noteTypeWriteError(ctx, &notetype.ValidationError{Rule: notetype.RuleMetadataTemplate})

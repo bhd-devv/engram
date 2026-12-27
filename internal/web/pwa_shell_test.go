@@ -120,11 +120,11 @@ func TestShellLanguageFollowsI18nRules(t *testing.T) {
 		headers map[string]string
 		want    string
 	}{
-		{name: "site default", path: "/", want: `lang="zh-CN"`},
-		{name: "lang query override", path: "/?lang=en", want: `lang="en"`},
+		{name: "site default", path: "/", want: `lang="en"`},
+		{name: "lang query override", path: "/?lang=ru", want: `lang="ru"`},
 		{name: "accept-language fallback", path: "/", headers: map[string]string{"Accept-Language": "en-US,en;q=0.9"}, want: `lang="en"`},
 		{name: "unsupported browser language falls back to english", path: "/", headers: map[string]string{"Accept-Language": "it-IT,it;q=0.9"}, want: `lang="en"`},
-		{name: "unsupported lang falls back", path: "/?lang=it", want: `lang="zh-CN"`},
+		{name: "unsupported lang falls back", path: "/?lang=it", want: `lang="en"`},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -141,22 +141,22 @@ func TestShellLanguageFollowsI18nRules(t *testing.T) {
 func TestShellETagTracksLanguage(t *testing.T) {
 	srv := newRenderServer(t, nil)
 
-	zh := get(t, srv, "/", nil)
-	en := get(t, srv, "/?lang=en", nil)
-	if zh.Header().Get("ETag") == "" || en.Header().Get("ETag") == "" {
+	en := get(t, srv, "/", nil)
+	ru := get(t, srv, "/?lang=ru", nil)
+	if en.Header().Get("ETag") == "" || ru.Header().Get("ETag") == "" {
 		t.Fatal("SPA shell ETag is missing")
 	}
-	if zh.Header().Get("ETag") == en.Header().Get("ETag") {
-		t.Errorf("SPA shell ETag does not change with language: %q", zh.Header().Get("ETag"))
+	if en.Header().Get("ETag") == ru.Header().Get("ETag") {
+		t.Errorf("SPA shell ETag does not change with language: %q", en.Header().Get("ETag"))
 	}
 
 	// A conditional request in the same language hits 304.
-	cond := get(t, srv, "/", map[string]string{"If-None-Match": zh.Header().Get("ETag")})
+	cond := get(t, srv, "/", map[string]string{"If-None-Match": en.Header().Get("ETag")})
 	if cond.Code != http.StatusNotModified {
 		t.Errorf("conditional GET / status = %d, want 304", cond.Code)
 	}
 	// A conditional request in a different language must not hit 304, otherwise it gets the old shell in the other language.
-	cross := get(t, srv, "/?lang=en", map[string]string{"If-None-Match": zh.Header().Get("ETag")})
+	cross := get(t, srv, "/?lang=ru", map[string]string{"If-None-Match": en.Header().Get("ETag")})
 	if cross.Code != http.StatusOK {
 		t.Errorf("cross-language conditional GET status = %d, want 200", cross.Code)
 	}

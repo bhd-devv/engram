@@ -81,7 +81,7 @@ func TestCardFrameServesExactHeaders(t *testing.T) {
 func TestCardFrameCarriesRequestLocale(t *testing.T) {
 	srv, db, ownerID, cookies, _ := newNotesServer(t)
 
-	if err := db.Model(&store.User{}).Where("id = ?", ownerID).Update("locale", "zh-CN").Error; err != nil {
+	if err := db.Model(&store.User{}).Where("id = ?", ownerID).Update("locale", "ru").Error; err != nil {
 		t.Fatalf("set owner locale: %v", err)
 	}
 
@@ -90,7 +90,7 @@ func TestCardFrameCarriesRequestLocale(t *testing.T) {
 		t.Fatalf("GET /card-frame/<version> status = %d, want 200; body %s", zh.Code, snippet(zh.Body.String()))
 	}
 	body := zh.Body.String()
-	if !strings.Contains(body, `<html lang="zh-CN">`) {
+	if !strings.Contains(body, `<html lang="ru">`) {
 		t.Errorf("frame document does not carry the resolved language: %s", snippet(body))
 	}
 	// The ETag names the body actually written, so a language switch revalidates instead of hitting a stale 304.

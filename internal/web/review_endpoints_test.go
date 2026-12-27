@@ -476,12 +476,12 @@ func TestReviewRenderEmptyCardShowsLocalizedNotice(t *testing.T) {
 			name:    "en",
 			lang:    "en-US,en;q=0.9",
 			notices: []string{"This card is empty", "The Empty Cards cleanup removes it"},
-			other:   "这张卡片是空的",
+			other:   "Эта карточка пуста",
 		},
 		{
-			name:    "zh-CN",
-			lang:    "zh-CN,zh;q=0.9",
-			notices: []string{"这张卡片是空的", "清理空卡片会将它删除"},
+			name:    "ru",
+			lang:    "ru-RU,ru;q=0.9",
+			notices: []string{"Эта карточка пуста", "Очистка пустых карточек удалит её"},
 			other:   "This card is empty",
 		},
 	}

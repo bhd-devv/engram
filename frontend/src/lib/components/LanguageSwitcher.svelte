@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Globe } from '@lucide/svelte';
-  import { localeStore, t, SUPPORTED_LOCALES } from '../i18n';
+  import { localeStore, t, OFFERED_LOCALES } from '../i18n';
   import Select from './ui/Select.svelte';
   import { switchLocale } from './language-switch';
   import { toast } from './ui/toast';
@@ -12,7 +12,7 @@
    * the appearance is decided by the system, and its height and colors never align with the other header controls.
    */
   const options = $derived(
-    SUPPORTED_LOCALES.map((code) => ({ value: code, label: $t(`language.${code}`) }))
+    OFFERED_LOCALES.map((code) => ({ value: code, label: $t(`language.${code}`) }))
   );
 
   let saving = $state(false);

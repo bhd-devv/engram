@@ -3,6 +3,7 @@ import {
   type SupportedLocale,
   type LocaleCatalog,
   SUPPORTED_LOCALES,
+  OFFERED_LOCALES,
   DEFAULT_LOCALE,
   FALLBACK_LOCALE,
 } from './types';
@@ -69,6 +70,14 @@ function matchSupportedLocale(lang: string | null | undefined): SupportedLocale 
   return SUPPORTED_LOCALES.find((code) => code.toLowerCase().split('-')[0] === base) ?? null;
 }
 
+/**
+ * Same match, limited to the languages this deployment offers; any other language counts as unsupported.
+ */
+function matchOfferedLocale(lang: string | null | undefined): SupportedLocale | null {
+  const matched = matchSupportedLocale(lang);
+  return matched && OFFERED_LOCALES.includes(matched) ? matched : null;
+}
+
 export interface ResolveLocaleOptions {
   urlParam?: string | null;
   userSetting?: string | null;
@@ -79,27 +88,27 @@ export interface ResolveLocaleOptions {
 /**
  * Resolve language priority:
  * URL param ?lang=<code> > logged-in user's profile settings > navigator.language > site default language.
- * A browser language no catalog covers resolves to FALLBACK_LOCALE instead of the site default.
+ * A browser language this deployment does not offer resolves to FALLBACK_LOCALE instead of the site default.
  */
 export function resolveLocale(options: ResolveLocaleOptions = {}): SupportedLocale {
   const { urlParam, userSetting, navigatorLang, siteDefault = DEFAULT_LOCALE } = options;
 
   // 1. Explicit override via the URL parameter
   if (urlParam) {
-    const matched = matchSupportedLocale(urlParam);
+    const matched = matchOfferedLocale(urlParam);
     if (matched) return matched;
   }
 
   // 2. User profile settings
   if (userSetting) {
-    const matched = matchSupportedLocale(userSetting);
+    const matched = matchOfferedLocale(userSetting);
     if (matched) return matched;
   }
 
   // 3. Browser language preference: a stated preference no catalog covers is answered in the fallback
   // language, because the site default is reserved for visitors who state no preference at all.
   if (navigatorLang) {
-    const matched = matchSupportedLocale(navigatorLang);
+    const matched = matchOfferedLocale(navigatorLang);
     if (matched) return matched;
     return FALLBACK_LOCALE;
   }

@@ -176,7 +176,7 @@ func newUserFromInput(in CreateUserInput, passwordHash *string, now time.Time) (
 	}
 	locale := in.Locale
 	if locale == "" {
-		locale = "zh-CN"
+		locale = "en"
 	}
 	tz := in.Timezone
 	if tz == "" {

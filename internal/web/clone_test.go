@@ -326,7 +326,7 @@ func TestCloneTruncatesNearLimitSourceName(t *testing.T) {
 	if n := utf8.RuneCountInString(cloned.Name); n > 200 {
 		t.Errorf("cloned name has %d runes, want <= 200 (%q)", n, cloned.Name)
 	}
-	if !strings.HasSuffix(cloned.Name, "（副本）") {
+	if !strings.HasSuffix(cloned.Name, " (copy)") {
 		t.Errorf("cloned name = %q, want the localized copy suffix", cloned.Name)
 	}
 }

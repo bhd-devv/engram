@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { DropdownMenu } from 'bits-ui';
   import { ChevronsUpDown, Moon, Sun, LogOut, Check } from '@lucide/svelte';
-  import { t, localeStore, SUPPORTED_LOCALES } from '../../i18n';
+  import { t, localeStore, OFFERED_LOCALES } from '../../i18n';
   import { navigate } from '../../router';
   import { authStore, logout } from '../../auth';
   import { isDark, toggleTheme } from '../../theme';
@@ -49,7 +49,7 @@
   }
 
   const locales = $derived(
-    SUPPORTED_LOCALES.map((code) => ({ value: code, label: $t(`language.${code}`) }))
+    OFFERED_LOCALES.map((code) => ({ value: code, label: $t(`language.${code}`) }))
   );
 </script>
 

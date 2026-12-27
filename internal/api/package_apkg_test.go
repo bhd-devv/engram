@@ -54,7 +54,7 @@ func TestImportReservedPrefixNoticeLocalized(t *testing.T) {
 	for _, tc := range []struct {
 		tag  language.Tag
 		want string
-	}{{language.English, "ordinary fields"}, {language.SimplifiedChinese, "普通字段导入"}} {
+	}{{language.English, "ordinary fields"}, {language.Russian, "как обычные поля"}} {
 		ctx := i18n.WithLocalizer(context.Background(), translator.Localizer(tc.tag))
 		report, err := env.api.ImportDeckPackage(ctx, user, nil, bytes.NewReader(raw), store.PackageImportOptions{Target: store.PackageTargetNewDeck})
 		if err != nil {

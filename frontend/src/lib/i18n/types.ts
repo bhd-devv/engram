@@ -32,7 +32,14 @@ export const SUPPORTED_LOCALES: readonly SupportedLocale[] = [
   'ru',
 ] as const;
 
-export const DEFAULT_LOCALE: SupportedLocale = 'zh-CN';
+/**
+ * The languages this deployment offers: the pickers list only these and language detection resolves only to these.
+ * The other catalogs stay shipped, so merging a new upstream release does not conflict in them. Keep this list in
+ * step with supportedCodes in internal/i18n/i18n.go.
+ */
+export const OFFERED_LOCALES: readonly SupportedLocale[] = ['en', 'ru'] as const;
+
+export const DEFAULT_LOCALE: SupportedLocale = 'en';
 
 /**
  * The language answered when the browser states a preference no shipped catalog covers. The site default is reserved

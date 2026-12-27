@@ -212,8 +212,8 @@ func TestOptimizeDoneMailShowsDefaultPresetNameInRecipientLanguage(t *testing.T)
 	if err := db.Create(&preset).Error; err != nil {
 		t.Fatalf("create default preset: %v", err)
 	}
-	// The body language follows the recipient's settings: pinning it to Simplified Chinese is what makes it possible to assert the localized "default" appears rather than Default.
-	if err := db.Model(&store.User{}).Where("id = ?", ownerID).Update("locale", "zh-CN").Error; err != nil {
+	// The body language follows the recipient's settings: pinning it to Russian is what makes it possible to assert the localized "default" appears rather than Default.
+	if err := db.Model(&store.User{}).Where("id = ?", ownerID).Update("locale", "ru").Error; err != nil {
 		t.Fatalf("set owner locale: %v", err)
 	}
 	if err := store.NewEmailPrefStore(db).SetChoices(ctx, ownerID,
@@ -230,7 +230,7 @@ func TestOptimizeDoneMailShowsDefaultPresetNameInRecipientLanguage(t *testing.T)
 
 	srv.NotifyOptimizeDone(ctx, job)
 	msgs := waitForMail(t, sender, 1)
-	if !strings.Contains(msgs[0].TextBody, "默认") {
+	if !strings.Contains(msgs[0].TextBody, "По умолчанию") {
 		t.Errorf("text body = %q, want the localized default preset name", msgs[0].TextBody)
 	}
 	if strings.Contains(msgs[0].TextBody, "Default") {
