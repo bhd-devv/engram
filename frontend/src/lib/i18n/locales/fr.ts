@@ -2079,4 +2079,6 @@ export const fr: LocaleCatalog = {
   'deck.quiz.failed': 'Impossible de charger le test.',
   'deck.quiz.unavailable': 'Ce paquet ne peut pas être testé : il faut au moins 4 notes avec les champs Word et Translation.',
   'deck.quiz.options': 'Réponses possibles',
+  'review.previous_card': 'Carte précédente',
+  'review.next_card': 'Carte suivante',
 };

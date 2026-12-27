@@ -2107,4 +2107,6 @@ export const ru: LocaleCatalog = {
   'deck.quiz.failed': 'Не удалось загрузить тест.',
   'deck.quiz.unavailable': 'По этой колоде нельзя пройти тест: нужны минимум 4 заметки с полями Word и Translation.',
   'deck.quiz.options': 'Варианты ответа',
+  'review.previous_card': 'Предыдущая карточка',
+  'review.next_card': 'Следующая карточка',
 };

@@ -2079,4 +2079,6 @@ export const ja: LocaleCatalog = {
   'deck.quiz.failed': 'テストを読み込めませんでした。',
   'deck.quiz.unavailable': 'このデッキはテストできません。Word と Translation フィールドを持つノートが 4 件以上必要です。',
   'deck.quiz.options': '選択肢',
+  'review.previous_card': '前のカード',
+  'review.next_card': '次のカード',
 };

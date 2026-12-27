@@ -18,6 +18,7 @@ export type ReviewShortcut =
   | { kind: 'bury' }
   | { kind: 'suspend' }
   | { kind: 'undo' } // u: undo the last grade (including self-graded kinds)
+  | { kind: 'browse'; step: -1 | 1 } // Left/Right: look at the previous or next queued card without grading
   | { kind: 'edit' };
 
 /** Review state the key decisions depend on. */
@@ -86,6 +87,9 @@ export function reviewShortcut(
     if (state.revealed) return { kind: 'rate', rating: Number(key) };
     return { kind: 'ignore' };
   }
+
+  if (key === 'ArrowLeft') return { kind: 'browse', step: -1 };
+  if (key === 'ArrowRight') return { kind: 'browse', step: 1 };
 
   const lower = key.toLowerCase();
   if (lower === 'b') return { kind: 'bury' };

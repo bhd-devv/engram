@@ -2078,4 +2078,6 @@ export const en: LocaleCatalog = {
   'deck.quiz.failed': 'Could not load the test.',
   'deck.quiz.unavailable': 'This deck cannot be tested: it needs at least 4 notes with the fields Word and Translation.',
   'deck.quiz.options': 'Answer options',
+  'review.previous_card': 'Previous card',
+  'review.next_card': 'Next card',
 };

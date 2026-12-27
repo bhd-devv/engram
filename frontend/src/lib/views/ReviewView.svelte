@@ -18,7 +18,7 @@
   import Badge from '../components/ui/Badge.svelte';
   import Checkbox from '../components/ui/Checkbox.svelte';
   import HelpTip from '../components/ui/HelpTip.svelte';
-  import { ArrowLeft, Check, CircleAlert, CircleCheckBig, CircleX, Eye, EyeOff, PartyPopper, Pause, Plus, RefreshCw, Undo2, X } from '@lucide/svelte';
+  import { ArrowLeft, Check, ChevronLeft, ChevronRight, CircleAlert, CircleCheckBig, CircleX, Eye, EyeOff, PartyPopper, Pause, Plus, RefreshCw, Undo2, X } from '@lucide/svelte';
   import { withReturn } from '../return-to';
   import { navigate } from '../router';
   interface Props {
@@ -81,6 +81,13 @@
 
   // svelte-ignore state_referenced_locally
   let cards = $state<DueCard[]>(initialCards);
+  // The cards of this session that are still waiting, in the order the learner can browse them. `cards` holds the one on
+  // screen; this list only decides what the arrows show, while the due totals keep coming from the server.
+  // svelte-ignore state_referenced_locally
+  let queue = $state.raw<DueCard[]>(initialCards);
+  // True after the learner used an arrow: an answered card is then followed by the next one in the list, so grading a
+  // card in the middle does not jump back to the skipped ones. Otherwise the server's choice of next card applies.
+  let browsing = false;
   // svelte-ignore state_referenced_locally
   let loading = $state(initialLoading);
   // svelte-ignore state_referenced_locally
@@ -184,6 +191,9 @@
   let feedbackMediaBase = $state('');
 
   const current = $derived(cards[0] || null);
+  const position = $derived(queue.findIndex((card) => card.card_id === current?.card_id));
+  const previousCard = $derived(position > 0 ? (queue[position - 1] ?? null) : null);
+  const nextCard = $derived(position >= 0 ? (queue[position + 1] ?? null) : null);
 
   // "One more round": when the queue is empty and the review scope happens to be a single deck, read today's new card quota; if there are still new cards beyond today's quota
   // the completion page offers an append entry. The daily new card cap is a study goal rather than a hard limit, and appending only applies to today and only to yourself.
@@ -229,6 +239,44 @@
     const card = current;
     if (!card) return;
     void loadRender(card, ++renderToken);
+  }
+
+  /**
+   * Take the finished card out of the browsing list and show the card that follows it. `next` is the server's queue
+   * head: it is authoritative for its own state version and for the end of the session.
+   */
+  function advance(finishedId: string, next: DueCard | undefined): void {
+    const index = queue.findIndex((card) => card.card_id === finishedId);
+    const followerId = browsing && index >= 0 ? queue[index + 1]?.card_id : undefined;
+    const rest = queue.filter((card) => card.card_id !== finishedId);
+    if (!next) {
+      queue = [];
+      cards = [];
+      return;
+    }
+    const known = rest.some((card) => card.card_id === next.card_id);
+    const follower = rest.find((card) => card.card_id === followerId);
+    if (follower) {
+      queue = known ? rest.map((card) => (card.card_id === next.card_id ? next : card)) : [...rest, next];
+      cards = [follower.card_id === next.card_id ? next : follower];
+      return;
+    }
+    browsing = false;
+    queue = [next, ...rest.filter((card) => card.card_id !== next.card_id)];
+    cards = [next];
+  }
+
+  /** Show the previous or next queued card. Nothing is graded or sent as progress, so the schedule stays as it is. */
+  function browse(step: -1 | 1): void {
+    const target = step < 0 ? previousCard : nextCard;
+    if (!target || submitting || feedback || error) return;
+    browsing = true;
+    cards = [target];
+    revealed = false;
+    gradedRevealed = false;
+    revealedAnswerHTML = '';
+    resetAnswerState();
+    startedAt = Date.now();
   }
 
   function resetAnswerState(): void {
@@ -453,6 +501,8 @@
       const response = await client.getDueCards(query ? { deck: query, tag: tags, limit: 500 } : { tag: tags, limit: 500 });
       remaining = response.cards.length;
       newRemaining = countNew(response.cards);
+      queue = response.cards;
+      browsing = false;
       cards = response.cards.slice(0, 1);
       startedAt = Date.now();
     } catch (cause) {
@@ -481,7 +531,7 @@
         tags: selectedTags(),
       });
       rememberInlineRender(response);
-      cards = response.cards.slice(0, 1);
+      advance(ratedCardId, response.cards[0]);
       remaining = response.queue_size;
       newRemaining = response.new_remaining;
       if (wasNew) newDone += 1;
@@ -613,7 +663,7 @@
         action: 'give_up',
       });
       rememberInlineRender(response);
-      cards = response.cards.slice(0, 1);
+      advance(ratedCard.card_id, response.cards[0]);
       remaining = response.queue_size;
       newRemaining = response.new_remaining;
       // Giving up records a self-grade log as Again; the undo entry is available there as well.
@@ -652,9 +702,10 @@
     submitting = true;
     error = null;
     try {
-      const response = await send(current.card_id);
+      const skippedId = current.card_id;
+      const response = await send(skippedId);
       rememberInlineRender(response);
-      cards = response.cards.slice(0, 1);
+      advance(skippedId, response.cards[0]);
       remaining = response.queue_size;
       newRemaining = response.new_remaining;
       revealed = false;
@@ -688,7 +739,7 @@
    * lastUndo is deliberately not cleared: after leaving the panel the header's "undo the last rating" stays usable (undoing the card just graded).
    */
   function continueNext(): void {
-    cards = pendingCards.slice(0, 1);
+    if (current) advance(current.card_id, pendingCards[0]);
     pendingCards = [];
     feedback = null;
     gradedRevealed = false;
@@ -732,7 +783,13 @@
       // The server puts the undone card itself in cards, so it is found even when the queue's due_at order does not put it first.
       rememberInlineRender(response);
       const restored = response.cards.find((card) => card.card_id === response.undone_card_id);
-      if (restored) cards = [restored];
+      if (restored) {
+        // Back into the list right before the card on screen, so the next arrow returns to where the learner was.
+        const at = Math.max(0, position);
+        const rest = queue.filter((card) => card.card_id !== restored.card_id);
+        queue = [...rest.slice(0, at), restored, ...rest.slice(at)];
+        cards = [restored];
+      }
       remaining = response.queue_size;
       newRemaining = response.new_remaining;
       if (target.wasNew) newDone = Math.max(0, newDone - 1);
@@ -858,6 +915,9 @@
         return action;
       case 'suspend':
         void suspend();
+        return action;
+      case 'browse':
+        browse(action.step);
         return action;
       case 'edit':
         gotoEdit();
@@ -1050,12 +1110,34 @@
     </a>
   </div>
   <div
-    class="card-elevated min-h-56 p-4 sm:p-5 rounded-2xl flex flex-col justify-center touch-manipulation select-none"
+    class="card-elevated relative min-h-56 p-4 sm:p-5 rounded-2xl flex flex-col justify-center touch-manipulation select-none"
     role="group"
     aria-label={$t('review.title')}
     ontouchstart={onTouchStart}
     ontouchend={onTouchEnd}
   >
+    <!-- The arrows straddle the card's side edges, so they take no width from the face. Their distance from the top is
+         fixed: centring them would move them on every flip and put them over the rating buttons of a tall card. -->
+    {#if queue.length > 1 && current && !loading && !error && !feedback}
+      {#each [{ step: -1, target: previousCard, label: $t('review.previous_card'), key: '←', side: '-left-3.5 sm:-left-5' }, { step: 1, target: nextCard, label: $t('review.next_card'), key: '→', side: '-right-3.5 sm:-right-5' }] as const as arrow (arrow.step)}
+        <button
+          type="button"
+          class="absolute top-20 z-10 {arrow.side} inline-flex size-9 sm:size-10 items-center justify-center rounded-full border border-input bg-background text-muted-foreground shadow-xs transition-colors hover:bg-muted hover:text-foreground disabled:cursor-default disabled:text-muted-foreground/30 disabled:hover:bg-background cursor-pointer"
+          disabled={!arrow.target || submitting}
+          onclick={(event) => {
+            // After a mouse or touch click the arrow gives focus back, so Space reveals the card instead of browsing again.
+            // A keyboard activation (detail 0) keeps the focus where the learner put it.
+            if (event.detail > 0) event.currentTarget.blur();
+            browse(arrow.step);
+          }}
+          aria-label={arrow.label}
+          title="{arrow.label} ({arrow.key})"
+          data-testid={arrow.step < 0 ? 'review-previous' : 'review-next'}
+        >
+          {#if arrow.step < 0}<ChevronLeft class="size-5" aria-hidden="true" />{:else}<ChevronRight class="size-5" aria-hidden="true" />{/if}
+        </button>
+      {/each}
+    {/if}
     {#if loading}
       <Skeleton testId="review-loading" label={$t('review.loading')} lines={2} />
     {:else if error}

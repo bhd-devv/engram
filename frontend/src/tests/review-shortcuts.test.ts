@@ -44,6 +44,13 @@ describe('reviewShortcut keyboard mapping', () => {
     expect(reviewShortcut('e', noMods, typing)).toEqual({ kind: 'ignore' });
   });
 
+  it('browses with the horizontal arrows except in a text input and on the result panel', () => {
+    expect(reviewShortcut('ArrowLeft', noMods, keyState())).toEqual({ kind: 'browse', step: -1 });
+    expect(reviewShortcut('ArrowRight', noMods, keyState({ revealed: true }))).toEqual({ kind: 'browse', step: 1 });
+    expect(reviewShortcut('ArrowRight', noMods, keyState({ typing: true }))).toEqual({ kind: 'ignore' });
+    expect(reviewShortcut('ArrowRight', noMods, keyState({ feedback: true }))).toEqual({ kind: 'ignore' });
+  });
+
   it('maps space/enter to reveal on self-assessed cards and space to reveal on graded cards', () => {
     expect(reviewShortcut(' ', noMods, keyState())).toEqual({ kind: 'reveal' });
     expect(reviewShortcut('Enter', noMods, keyState())).toEqual({ kind: 'reveal' });

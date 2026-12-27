@@ -2079,4 +2079,6 @@ export const de: LocaleCatalog = {
   'deck.quiz.failed': 'Der Test konnte nicht geladen werden.',
   'deck.quiz.unavailable': 'Dieser Stapel kann nicht getestet werden: Er braucht mindestens 4 Notizen mit den Feldern Word und Translation.',
   'deck.quiz.options': 'Antwortmöglichkeiten',
+  'review.previous_card': 'Vorherige Karte',
+  'review.next_card': 'Nächste Karte',
 };

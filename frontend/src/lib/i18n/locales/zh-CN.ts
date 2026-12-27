@@ -2077,4 +2077,6 @@ export const zhCN: LocaleCatalog = {
   'deck.quiz.failed': '无法加载测试。',
   'deck.quiz.unavailable': '此卡组无法测试：至少需要 4 条带有 Word 和 Translation 字段的笔记。',
   'deck.quiz.options': '选项',
+  'review.previous_card': '上一张卡片',
+  'review.next_card': '下一张卡片',
 };
