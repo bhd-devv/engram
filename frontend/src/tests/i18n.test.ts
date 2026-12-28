@@ -58,8 +58,8 @@ describe('i18n language resolution and formatting', () => {
     expect(resolveLocale({ urlParam: null, userSetting: null, navigatorLang: null })).toBe('en');
   });
 
-  it('offers English and Russian only', () => {
-    expect([...OFFERED_LOCALES]).toEqual(['en', 'ru']);
+  it('offers English, Ukrainian and Russian only', () => {
+    expect([...OFFERED_LOCALES]).toEqual(['en', 'uk', 'ru']);
 
     const resolved = (navigatorLang: string) =>
       resolveLocale({ urlParam: null, userSetting: null, navigatorLang });
@@ -67,8 +67,9 @@ describe('i18n language resolution and formatting', () => {
     // Any region of an offered language keeps that language.
     expect(resolved('en-GB')).toBe('en');
     expect(resolved('ru-RU')).toBe('ru');
+    expect(resolved('uk-UA')).toBe('uk');
     // A language that is shipped but not offered, or not shipped at all, is answered in English.
-    for (const lang of ['zh-CN', 'zh-Hant', 'pt-PT', 'fr-CA', 'de-AT', 'es-419', 'ja-JP', 'ko-KR', 'uk-UA']) {
+    for (const lang of ['zh-CN', 'zh-Hant', 'pt-PT', 'fr-CA', 'de-AT', 'es-419', 'ja-JP', 'ko-KR', 'it-IT']) {
       expect(resolved(lang)).toBe('en');
     }
     // It is skipped in the URL and in the account setting too, so the next source decides.

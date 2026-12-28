@@ -25,6 +25,7 @@ export const ja: LocaleCatalog = {
   'language.de': 'Deutsch',
   'language.pt-BR': 'Português (Brasil)',
   'language.ru': 'Русский',
+  'language.uk': 'Українська',
   'language.save_failed': '言語を保存できませんでした。もう一度お試しください。',
   'common.loading': '読み込み中...',
   'common.error': 'エラーが発生しました',

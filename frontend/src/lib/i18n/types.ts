@@ -11,7 +11,8 @@ export type SupportedLocale =
   | 'fr'
   | 'de'
   | 'pt-BR'
-  | 'ru';
+  | 'ru'
+  | 'uk';
 
 /**
  * Every shipped language, in the order the language switcher shows them.
@@ -30,6 +31,7 @@ export const SUPPORTED_LOCALES: readonly SupportedLocale[] = [
   'de',
   'pt-BR',
   'ru',
+  'uk',
 ] as const;
 
 /**
@@ -37,7 +39,7 @@ export const SUPPORTED_LOCALES: readonly SupportedLocale[] = [
  * The other catalogs stay shipped, so merging a new upstream release does not conflict in them. Keep this list in
  * step with supportedCodes in internal/i18n/i18n.go.
  */
-export const OFFERED_LOCALES: readonly SupportedLocale[] = ['en', 'ru'] as const;
+export const OFFERED_LOCALES: readonly SupportedLocale[] = ['en', 'uk', 'ru'] as const;
 
 export const DEFAULT_LOCALE: SupportedLocale = 'en';
 

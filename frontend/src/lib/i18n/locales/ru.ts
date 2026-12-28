@@ -25,6 +25,7 @@ export const ru: LocaleCatalog = {
   'language.de': 'Deutsch',
   'language.pt-BR': 'Português (Brasil)',
   'language.ru': 'Русский',
+  'language.uk': 'Українська',
   'language.save_failed': 'Не удалось сохранить язык. Попробуйте ещё раз.',
   'common.loading': 'Загрузка...',
   'common.error': 'Произошла ошибка',
@@ -2103,7 +2104,7 @@ export const ru: LocaleCatalog = {
   'deck.quiz.typed.input': 'Введите слово',
   'deck.quiz.typed.check': 'Проверить',
   'deck.quiz.typed.show': 'Показать ответ',
-  'deck.quiz.typed.override': 'Мой ответ правильный',
+  'deck.quiz.typed.override': 'Мой вариант правильный',
   'review.previous_card': 'Предыдущая карточка',
   'review.next_card': 'Следующая карточка',
 };

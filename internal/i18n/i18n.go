@@ -39,7 +39,7 @@ const FallbackLocaleCode = "en"
 // Adding a language = add locales/<code>.yaml and append the code here. The other catalogs stay in locales/ unused, so
 // merging a new upstream release does not conflict in them. Keep this list in step with OFFERED_LOCALES in
 // frontend/src/lib/i18n/types.ts.
-var supportedCodes = []string{"en", "ru"}
+var supportedCodes = []string{"en", "uk", "ru"}
 
 // Translator holds the loaded language packs and the matching information for supported languages.
 type Translator struct {

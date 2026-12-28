@@ -25,6 +25,7 @@ export const ko: LocaleCatalog = {
   'language.de': 'Deutsch',
   'language.pt-BR': 'Português (Brasil)',
   'language.ru': 'Русский',
+  'language.uk': 'Українська',
   'language.save_failed': '언어를 저장하지 못했습니다. 다시 시도해 주세요.',
   'common.loading': '불러오는 중...',
   'common.error': '오류가 발생했습니다',

@@ -24,6 +24,7 @@ export const zhCN: LocaleCatalog = {
   'language.de': 'Deutsch',
   'language.pt-BR': 'Português (Brasil)',
   'language.ru': 'Русский',
+  'language.uk': 'Українська',
   'language.save_failed': '语言未能保存，请重试。',
   'common.loading': '加载中...',
   'common.error': '出错了',

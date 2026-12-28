@@ -25,6 +25,7 @@ export const de: LocaleCatalog = {
   'language.de': 'Deutsch',
   'language.pt-BR': 'Português (Brasil)',
   'language.ru': 'Русский',
+  'language.uk': 'Українська',
   'language.save_failed': 'Sprache konnte nicht gespeichert werden. Bitte erneut versuchen.',
   'common.loading': 'Wird geladen...',
   'common.error': 'Fehler aufgetreten',

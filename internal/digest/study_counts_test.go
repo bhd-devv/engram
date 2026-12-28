@@ -11,7 +11,7 @@ import (
 )
 
 func TestDigestSeparatesRatingStatesAndPreservesLegacyVariables(t *testing.T) {
-	for _, locale := range []string{"en", "ru"} {
+	for _, locale := range []string{"en", "uk", "ru"} {
 		t.Run(locale, func(t *testing.T) {
 			db := newTestDB(t)
 			uid := seedUser(t, db, "learner", "learner@example.com", locale, "UTC", 4)
@@ -39,6 +39,9 @@ func TestDigestSeparatesRatingStatesAndPreservesLegacyVariables(t *testing.T) {
 			want := []string{"New ratings: 1", "Reviews: 3", "New cards available now: 1", "Due now: 0"}
 			if locale == "ru" {
 				want = []string{"Новые оценки: 1", "Повторений: 3", "Новых карточек доступно сейчас: 1", "К повторению сейчас: 0"}
+			}
+			if locale == "uk" {
+				want = []string{"Нові оцінки: 1", "Повторень: 3", "Нових карток доступно зараз: 1", "До повторення зараз: 0"}
 			}
 			if enq.count() != 1 {
 				t.Fatalf("mails=%d", enq.count())

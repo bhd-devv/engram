@@ -38,6 +38,7 @@ func TestPickResolutionOrder(t *testing.T) {
 		{"header region maps to base language", "", "", "en-US,en;q=0.9", "en"},
 		{"header order decides between two supported languages", "", "", "it-IT,en;q=0.9,ru;q=0.1", "en"},
 		{"header quality decides between two supported languages", "", "", "en;q=0.2,ru-RU;q=0.9", "ru"},
+		{"ukrainian browser listing russian second gets ukrainian", "", "", "uk-UA,uk;q=0.9,ru;q=0.8,en;q=0.7", "uk"},
 		{"shipped but not offered language is skipped", "zh-CN", "ru", "en-US", "ru"},
 		{"shipped but not offered browser language falls back to english", "", "", "zh-CN,zh;q=0.9", FallbackLocaleCode},
 		{"unsupported browser language falls back to english", "", "", "it-IT,pl;q=0.8", FallbackLocaleCode},
@@ -138,6 +139,8 @@ func TestLocalizerMapsTagToSupportedCode(t *testing.T) {
 		"en":      "en",
 		"ru":      "ru",
 		"ru-RU":   "ru",
+		"uk":      "uk",
+		"uk-UA":   "uk",
 		"zh-CN":   DefaultLocaleCode,
 		"zh-Hant": DefaultLocaleCode,
 		"pt-BR":   DefaultLocaleCode,
@@ -170,7 +173,7 @@ func TestLocalizerContextRoundTrip(t *testing.T) {
 
 func TestSupportedCodesAreOrderedAndComplete(t *testing.T) {
 	tr := newTestTranslator(t)
-	want := []string{"en", "ru"}
+	want := []string{"en", "uk", "ru"}
 	got := tr.SupportedCodes()
 	if len(got) != len(want) {
 		t.Fatalf("SupportedCodes() = %v, want %v", got, want)
@@ -189,6 +192,7 @@ func TestPickRegionalVariants(t *testing.T) {
 	cases := []struct{ name, requested, want string }{
 		{"british english", "en-GB", "en"},
 		{"russian region", "ru-RU", "ru"},
+		{"ukrainian region", "uk-UA", "uk"},
 		{"simplified chinese is not offered", "zh-CN", DefaultLocaleCode},
 		{"traditional chinese is not offered", "zh-Hant-HK", DefaultLocaleCode},
 		{"portuguese is not offered", "pt-PT", DefaultLocaleCode},

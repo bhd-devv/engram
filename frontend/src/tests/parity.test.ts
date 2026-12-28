@@ -12,6 +12,7 @@ import { fr } from '../lib/i18n/locales/fr';
 import { de } from '../lib/i18n/locales/de';
 import { ptBR } from '../lib/i18n/locales/pt-BR';
 import { ru } from '../lib/i18n/locales/ru';
+import { uk } from '../lib/i18n/locales/uk';
 
 const production: Record<SupportedLocale, LocaleCatalog> = {
   'zh-CN': zhCN,
@@ -24,6 +25,7 @@ const production: Record<SupportedLocale, LocaleCatalog> = {
   de,
   'pt-BR': ptBR,
   ru,
+  uk,
 };
 
 describe('Locale catalog parity validation', () => {

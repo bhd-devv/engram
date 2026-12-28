@@ -25,6 +25,7 @@ export const ptBR: LocaleCatalog = {
   'language.de': 'Deutsch',
   'language.pt-BR': 'Português (Brasil)',
   'language.ru': 'Русский',
+  'language.uk': 'Українська',
   'language.save_failed': 'Não foi possível salvar o idioma. Tente novamente.',
   'common.loading': 'Carregando...',
   'common.error': 'Ocorreu um erro',

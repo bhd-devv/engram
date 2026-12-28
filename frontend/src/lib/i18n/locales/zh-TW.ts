@@ -25,6 +25,7 @@ export const zhTW: LocaleCatalog = {
   'language.de': 'Deutsch',
   'language.pt-BR': 'Português (Brasil)',
   'language.ru': 'Русский',
+  'language.uk': 'Українська',
   'language.save_failed': '語言未能儲存，請重試。',
   'common.loading': '載入中...',
   'common.error': '出錯了',

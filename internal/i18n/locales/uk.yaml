@@ -1,0 +1,247 @@
+# Ukrainian catalog. Keys are lowercase dotted English.
+# The key set must match en.yaml exactly; TestCatalogsHaveIdenticalKeys enforces it.
+
+- id: app.name
+  translation: "Engram"
+- id: cardtype.basic
+  translation: "Базовий"
+- id: cardtype.basic_both
+  translation: "Базовий (і зворотний)"
+- id: cardtype.cloze
+  translation: "Клоуз"
+- id: cardtype.list
+  translation: "Список"
+- id: cardtype.typed
+  translation: "Відповідь із введенням"
+- id: cardtype.numeric
+  translation: "Числова відповідь"
+- id: cardtype.choice_single
+  translation: "Один варіант"
+- id: cardtype.choice_multi
+  translation: "Кілька варіантів"
+- id: cardtype.true_false
+  translation: "Правда/неправда"
+- id: cardtype.short_answer
+  translation: "Коротка відповідь"
+- id: clone.name_suffix
+  translation: " (копія)"
+- id: media.quota.exceeded
+  translation: "Квоту медіа перевищено: використано {{.used}} з ліміту {{.limit}}. Видаліть медіа, які вам більше не потрібні, і спробуйте ще раз."
+- id: admin.mail.test.subject
+  translation: "Тестовий лист: попередній перегляд шаблону {{site}}"
+- id: admin.mail.test.body
+  translation: "Це тестовий лист: ви переглядаєте шаблон листа в панелі адміністратора.\nУ ньому підставлено зразкові дані; справжні одержувачі бачать власні."
+- id: mail.role.reader
+  translation: "для читання"
+- id: mail.role.editor
+  translation: "для редагування"
+- id: mail.deck_shared.subject
+  translation: "{{.inviter}} запрошує вас до колоди ({{.deck}}) — {{.site}}"
+- id: mail.deck_shared.title
+  translation: "З вами поділилися колодою"
+- id: mail.deck_shared.body
+  translation: "{{.inviter}} надає вам доступ {{.role}} до колоди {{.deck}} на {{.site}}."
+- id: mail.deck_shared.link_label
+  translation: "Відкрити колоду"
+- id: mail.deck_permission.subject
+  translation: "Ваш доступ до колоди змінено — {{.site}}"
+- id: mail.deck_permission.title
+  translation: "Ваш доступ до колоди змінено"
+- id: mail.deck_permission.granted
+  translation: "{{.actor}} змінює ваш доступ до колоди {{.deck}}: тепер це доступ {{.role}}."
+- id: mail.deck_permission.revoked
+  translation: "{{.actor}} скасовує ваш доступ до колоди {{.deck}}."
+- id: mail.deck_permission.link_label
+  translation: "Відкрити колоду"
+- id: mail.optimize.subject
+  translation: "Оптимізацію параметрів завершено — {{.site}}"
+- id: mail.optimize.title
+  translation: "Ваші параметри навчання оновлено"
+- id: mail.optimize.body
+  translation: "Параметри пресету {{.preset}} оптимізовано за історією повторень. Використано повторень: {{.count}}. Нові параметри вже діють; ви можете будь-коли переглянути їх або повернути попередні."
+- id: mail.optimize.link_label
+  translation: "Переглянути параметри"
+- id: mail.footer.note
+  translation: "Ви отримали цей лист, бо у вас увімкнено це сповіщення. Його можна будь-коли вимкнути в налаштуваннях."
+- id: mail.footer.unsubscribe
+  translation: "Відписатися від цих листів"
+- id: mail.footer.automated
+  translation: "Це повідомлення надіслано автоматично. Будь ласка, не відповідайте на нього."
+- id: mail.prefs.type.password_reset
+  translation: "Скидання пароля"
+- id: mail.prefs.type.email_verification
+  translation: "Підтвердження електронної пошти та зміни адреси"
+- id: mail.prefs.type.new_device_login
+  translation: "Вхід із нового пристрою або нової IP-адреси"
+- id: mail.prefs.type.credential_changed
+  translation: "Зміна пароля, двофакторної автентифікації або кодів відновлення"
+- id: mail.prefs.type.account_status
+  translation: "Вимкнення або видалення облікового запису"
+- id: mail.prefs.type.deck_shared
+  translation: "З вами поділилися колодою"
+- id: mail.prefs.type.deck_permission_changed
+  translation: "Доступ до колоди змінено або скасовано"
+- id: mail.prefs.type.invite
+  translation: "Запрошення до реєстрації"
+- id: mail.prefs.type.review_reminder
+  translation: "Нагадування про навчання"
+- id: mail.prefs.type.study_digest
+  translation: "Дайджест навчання"
+- id: mail.prefs.type.optimize_done
+  translation: "Оптимізацію параметрів завершено"
+- id: mail.prefs.type.job_failed
+  translation: "Помилка виконання завдання"
+- id: mail.prefs.type.media_disk_alert
+  translation: "Квота медіа або місце на диску"
+- id: mail.invite.subject
+  translation: "Ваше запрошення на {{.site}}"
+- id: mail.invite.title
+  translation: "Вас запрошено на {{.site}}"
+- id: mail.invite.body
+  translation: "Створіть обліковий запис за допомогою кнопки нижче, щоб почати користуватися {{.site}}."
+- id: mail.invite.link_label
+  translation: "Створити обліковий запис"
+- id: mail.invite.expires
+  translation: "Запрошення дійсне до {{.expires}}."
+- id: mail.invite.note
+  translation: "Якщо ви не чекали на це запрошення, просто проігноруйте цей лист."
+- id: mail.reminder.subject
+  translation: "Час повторювати — {{.site}}"
+- id: mail.reminder.title
+  translation: "Час повторювати"
+- id: mail.reminder.body
+  translation: "Карток до повторення на {{.site}}: {{.count}}. Кілька хвилин зараз допоможуть не відстати від розкладу."
+- id: mail.reminder.link_label
+  translation: "Почати повторення"
+- id: mail.reset.subject
+  translation: "Скидання пароля на {{.site}}"
+- id: mail.reset.title
+  translation: "Скидання пароля"
+- id: mail.reset.body
+  translation: "Ми отримали запит на скидання пароля до вашого облікового запису на {{.site}}. Натисніть кнопку нижче, щоб вибрати новий пароль."
+- id: mail.reset.link_label
+  translation: "Вибрати новий пароль"
+- id: mail.reset.note
+  translation: "Посилання дійсне до {{.expires}}. Якщо ви не просили скинути пароль, проігноруйте цей лист — пароль залишиться тим самим."
+- id: mail.verify.subject
+  translation: "Підтвердьте електронну пошту на {{.site}}"
+- id: mail.verify.title
+  translation: "Підтвердьте адресу електронної пошти"
+- id: mail.verify.body
+  translation: "Підтвердьте, що ця адреса належить вам, щоб завершити налаштування облікового запису на {{.site}}."
+- id: mail.verify.link_label
+  translation: "Підтвердити електронну пошту"
+- id: mail.verify.note
+  translation: "Посилання дійсне до {{.expires}}. Якщо ви не створювали облікового запису, проігноруйте цей лист."
+- id: mail.verify.change_subject
+  translation: "Підтвердьте нову електронну пошту на {{.site}}"
+- id: mail.verify.change_title
+  translation: "Підтвердьте нову адресу електронної пошти"
+- id: mail.verify.change_body
+  translation: "Підтвердьте цю нову адресу, щоб почати користуватися нею в обліковому записі на {{.site}}."
+- id: mail.verify.change_link_label
+  translation: "Підтвердити нову адресу"
+- id: mail.verify.change_note
+  translation: "Посилання дійсне до {{.expires}}. Якщо ви не просили змінити електронну пошту, проігноруйте цей лист і далі користуйтеся поточною адресою."
+- id: mail.notice.new_device.subject
+  translation: "Новий вхід до облікового запису на {{.site}}"
+- id: mail.notice.new_device.title
+  translation: "Новий вхід до вашого облікового запису"
+- id: mail.notice.new_device.body
+  translation: "Щойно виконано вхід до вашого облікового запису на {{.site}} з пристрою або мережі, яких ми раніше не бачили."
+- id: mail.notice.new_device.time
+  translation: "**Час:** {{.time}}"
+- id: mail.notice.new_device.ip
+  translation: "**IP-адреса:** {{.ip}}"
+- id: mail.notice.new_device.note
+  translation: "Якщо це були ви, нічого робити не потрібно. Якщо ні, негайно змініть пароль і перевірте активні сеанси."
+- id: mail.notice.credential.subject
+  translation: "Ваші дані для входу на {{.site}} змінено"
+- id: mail.notice.credential.title
+  translation: "Ваші налаштування безпеки змінено"
+- id: mail.notice.credential.body
+  translation: "Що змінилося у вашому обліковому записі на {{.site}}: {{.what}}."
+- id: mail.notice.credential.note
+  translation: "Якщо ви цього не робили, негайно скиньте пароль і зверніться до адміністратора."
+- id: mail.notice.credential.password
+  translation: "пароль"
+- id: mail.notice.credential.totp_enabled
+  translation: "двофакторну автентифікацію ввімкнено"
+- id: mail.notice.credential.totp_disabled
+  translation: "двофакторну автентифікацію вимкнено"
+- id: mail.notice.credential.recovery_codes
+  translation: "коди відновлення створено заново"
+- id: mail.notice.credential.email
+  translation: "адреса електронної пошти"
+- id: mail.notice.account.subject
+  translation: "Стан вашого облікового запису на {{.site}} змінено"
+- id: mail.notice.account.title
+  translation: "Стан вашого облікового запису змінено"
+- id: mail.notice.account.body
+  translation: "Ваш обліковий запис на {{.site}} {{.status}}."
+- id: mail.notice.account.note
+  translation: "Якщо ви вважаєте це помилкою, зверніться до адміністратора сайту."
+- id: mail.notice.account.disabled
+  translation: "вимкнено"
+- id: mail.notice.account.deleted
+  translation: "видалено"
+- id: mail.admin.job_failed.subject
+  translation: "Помилка завдання №{{.job_id}} — {{.site}}"
+- id: mail.admin.job_failed.title
+  translation: "Помилка фонового завдання"
+- id: mail.admin.job_failed.body
+  translation: "Не вдалося виконати завдання №{{.job_id}} ({{.kind}}) на {{.site}}."
+- id: mail.admin.job_failed.reason_label
+  translation: "**Причина помилки**"
+- id: mail.admin.job_failed.note
+  translation: "Відкрийте сторінку завдань у панелі адміністратора, щоб переглянути повний журнал і повторити спробу."
+- id: mail.admin.media_alert.subject
+  translation: "Попередження про квоту медіа — {{.site}}"
+- id: mail.admin.media_alert.title
+  translation: "Користувач вичерпав квоту медіа"
+- id: mail.admin.media_alert.body
+  translation: "{{.username}} використовує {{.used}} із квоти {{.limit}} на {{.site}}. Нові завантаження цього користувача відхилятимуться, доки не буде видалено частину медіа."
+- id: mail.admin.media_alert.note
+  translation: "Можна збільшити квоту або попросити користувача видалити непотрібні медіа."
+- id: mail.digest.subject
+  translation: "Ваш тижневий підсумок навчання"
+- id: mail.digest.title
+  translation: "Ваш тиждень навчання"
+- id: mail.digest.intro
+  translation: "Ось як минуло ваше навчання за останні сім днів."
+- id: mail.digest.reviewed
+  translation: "**Повторень:** {{.count}}"
+- id: mail.digest.pass_rate
+  translation: "**Частка успішних відповідей:** {{.rate}}%"
+- id: mail.digest.streak
+  translation: "**Поточна серія (днів):** {{.days}}"
+- id: mail.digest.new_cards
+  translation: "**Нові картки:** {{.count}}"
+- id: mail.digest.due
+  translation: "**До повторення зараз:** {{.count}}"
+- id: mail.digest.link_label
+  translation: "Переглянути статистику"
+- id: presets.default_name
+  translation: "Типовий"
+- id: review.empty_card.notice
+  translation: "Ця картка порожня. Її видалить очищення порожніх карток."
+- id: m20.metadata_template
+  translation: "Шаблони не можуть посилатися на поле engram_meta."
+- id: m20.reserved_prefix
+  translation: "Назви полів, що починаються з engram_, зарезервовано, крім engram_meta."
+- id: m20.reserved_prefix_import
+  translation: "Поля, назви яких починаються з engram_, імпортовано як звичайні."
+- id: m20.metadata_field_locked
+  translation: "Поле engram_meta вбудоване; його не можна перейменувати або видалити."
+- id: mail.study.reminder.subject
+  translation: "Час вчитися — {{.site}}"
+- id: mail.study.reminder.title
+  translation: "Час вчитися"
+- id: mail.study.reminder.body
+  translation: "На {{.site}} на вас чекають нові картки й повторення: нових — {{.new_available}}, до повторення — {{.review_available}}."
+- id: mail.study.reminder.link_label
+  translation: "Почати навчання"
+- id: mail.study.digest.new
+  translation: "**Нові оцінки:** {{.count}}"
+- id: mail.study.digest.new_available
+  translation: "**Нових карток доступно зараз:** {{.count}}"

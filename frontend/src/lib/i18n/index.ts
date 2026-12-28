@@ -17,6 +17,7 @@ import { fr } from './locales/fr';
 import { de } from './locales/de';
 import { ptBR } from './locales/pt-BR';
 import { ru } from './locales/ru';
+import { uk } from './locales/uk';
 
 /**
  * Language pack map
@@ -32,6 +33,7 @@ const catalogs: Record<SupportedLocale, LocaleCatalog> = {
   de,
   'pt-BR': ptBR,
   ru,
+  uk,
 };
 
 /**
